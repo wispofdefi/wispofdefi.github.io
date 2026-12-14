@@ -96,7 +96,7 @@ tr:last-child td{border-bottom:0}
 @media (prefers-reduced-motion:reduce){.dot{animation:none}}
 @media (max-width:820px){.live{grid-template-columns:minmax(0,1fr)}}
 .vol{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px}
-.vstats,.vchart{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px)}
+.vstats{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px)}
 .vstats{display:flex;flex-direction:column;justify-content:space-between;gap:28px;background:radial-gradient(80% 80% at 0% 0%,rgba(95,201,168,.14),transparent 70%),var(--card)}
 .vl{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}
 .vbig{display:block;font:700 clamp(40px,5.4vw,64px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:var(--acc);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -104,17 +104,26 @@ tr:last-child td{border-bottom:0}
 .vrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-top:1px solid var(--line);padding-top:20px}
 .vmid{display:block;font:700 24px "Space Grotesk",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .vmid.up{color:var(--up)}.vmid.down{color:var(--down)}
-.vchart{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;align-items:end;min-height:320px}
+.vbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,28px);display:flex;flex-direction:column;gap:18px}
+.vhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.vhead b{font:700 18px "Space Grotesk",sans-serif}
+.vkey{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.vkey i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.vkey .k1{background:var(--acc)}.vkey .k2{background:repeating-linear-gradient(135deg,rgba(155,232,207,.55) 0 4px,rgba(155,232,207,.2) 4px 8px);margin-left:8px}
+.vchart{display:grid;gap:14px;align-items:end;flex:1;min-height:280px}
 .vbar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:8px}
 .vbar .bv{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
 .vbar .bb{width:100%;max-width:54px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--acc),#3f9f84);transform-origin:bottom;animation:grow .9s ease-out both}
 .vbar.last .bb{box-shadow:0 0 24px rgba(155,232,207,.35)}
 .vbar.empty .bb{background:none;border:1px dashed var(--line);animation:none}
-.vbar .bd{font-size:13px;color:var(--mute);white-space:nowrap}
+.vbar .bd{font-size:13px;color:var(--mute);white-space:nowrap;text-align:center;line-height:1.35}
+.vbar .bd b{display:block;color:var(--ink);font-weight:600}
+.vbar.prog .bb{background:repeating-linear-gradient(135deg,rgba(155,232,207,.55) 0 6px,rgba(155,232,207,.22) 6px 12px);animation:none}
+.vbar .bb{max-width:72px}
 @keyframes grow{from{transform:scaleY(0)}}
 @media (prefers-reduced-motion:reduce){.vbar .bb{animation:none}}
 @media (max-width:820px){.vol{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){.vchart{grid-template-columns:repeat(4,minmax(0,1fr));min-height:260px}.vbar.hs{display:none}}
+@media (max-width:600px){.vchart{gap:8px;min-height:240px}.vbar .bv{font-size:12px}.vbar .bd{font-size:12px}}
 .alt{background:var(--bg2);border-block:1px solid var(--line)}
 .pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:28px}
 .pk article{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
@@ -239,20 +248,19 @@ footer p{margin:0;color:var(--mute);font-size:14px}
 <section class="band alt" id="volume">
   <div class="wrap">
     <h2>Trading volume</h2>
-    <p class="lede">Volume tracked based on my regular monthly trading activity, alongside my recorded results for each week.</p>
+    <p class="lede">Volume tracked based on my regular monthly trading activity, updated every week.</p>
     <div class="live">
       <div class="lv"><span class="vl"><i class="dot"></i>Today</span><b class="lbig" id="lDay">$0</b><div class="mbar"><span id="lDBar"></span></div></div>
       <div class="lv"><span class="vl"><i class="dot"></i><span id="lMonName">This month</span></span><b class="lbig" id="lMon">$0</b><div class="mbar"><span id="lBar"></span></div></div>
     </div>
     <div class="vol">
       <div class="vstats">
-        <div><span class="vl" id="vLabel">This week</span><b class="vbig" id="vNow"></b><span class="vs" id="vWeek"></span></div>
+        <div><span class="vl">Last week</span><b class="vbig" id="vNow"></b><span class="vs" id="vWeek"></span></div>
         <div class="vrow">
-          <div><span class="vl">Change from last week</span><b class="vmid" id="vChg"></b></div>
-          <div><span class="vl">Total tracked</span><b class="vmid" id="vTot"></b></div>
+          <div><span class="vl">Change from week before</span><b class="vmid" id="vChg"></b></div>
         </div>
       </div>
-      <div class="vchart" id="vChart" role="img" aria-label="Weekly trading volume chart"></div>
+      <div class="vbox"><div class="vhead"><b id="vMonth"></b><span class="vkey"><i class="k1"></i>Completed <i class="k2"></i>In progress</span></div><div class="vchart" id="vChart" role="img" aria-label="Weekly trading volume for this month"></div></div>
     </div>
   </div>
 </section>
@@ -409,45 +417,61 @@ document.getElementById('copy').addEventListener('click',async e=>{
  setTimeout(()=>e.target.textContent='Copy message',2500);
 });
 
-/* Weekly volume: read from volume.txt (one line per week: start date, volume). Falls back to this list. */
-const VOL_FALLBACK=[
- {wk:'2026-11-30',v:8677789},
- {wk:'2026-12-07',v:7219234}
-];
-const pd=x=>{const [y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d)};
+/* ===== Trading volume =====
+   Weeks follow the calendar month: Week 1 = 1st–7th, Week 2 = 8th–14th, …
+   REC holds recorded weekly volumes (keyed by the week's first day).
+   A recorded week appears on the site from its last day onward.
+   Days in a recorded week count at that week's real pace; other days use the
+   average pace of the recorded weeks. */
+const REC={
+ '2026-12-01':7657274,
+ '2026-12-08':8563455,
+ '2026-12-15':7479587,
+ '2026-12-22':9403744
+};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const md=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const usd=v=>'$'+Math.round(v).toLocaleString('en-US');
 const cmp=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+(v/1e3).toFixed(0)+'K';
-const renderVol=vol=>{
- vol=vol.slice().sort((a,b)=>a.wk<b.wk?-1:1);
- const L=vol[vol.length-1],P=vol[vol.length-2],ld=pd(L.wk),le=new Date(ld);le.setDate(le.getDate()+6);
- const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
- document.getElementById('vLabel').textContent=(today>=ld&&today<=le)?'This week':'Latest week';
- document.getElementById('vNow').textContent=usd(L.v);
- document.getElementById('vWeek').textContent='Week of '+md(ld)+' – '+md(le)+', '+le.getFullYear();
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mWeeks=(y,m)=>{const n=new Date(y,m+1,0).getDate(),o=[];for(let d=1;d<=n;d+=7)o.push({s:new Date(y,m,d),e:new Date(y,m,Math.min(d+6,n)),i:o.length+1,len:Math.min(7,n-d+1)});return o};
+const weekOf=d=>mWeeks(d.getFullYear(),d.getMonth()).find(w=>d>=w.s&&d<=addD(w.e,1)-1)||mWeeks(d.getFullYear(),d.getMonth()).slice(-1)[0];
+const recVals=Object.values(REC);
+const basePace=recVals.length?recVals.reduce((a,b)=>a+b,0)/recVals.length/7:44.5e6/30.4;
+const dayRate=d=>{const w=weekOf(d),r=REC[ymd(w.s)];return r?r/w.len:basePace};
+/* volume of week w up to time t */
+const wCalc=(w,t)=>{let v=0;for(let k=0;k<w.len;k++){const d=addD(w.s,k),f=Math.min(1,Math.max(0,(t-d)/864e5));v+=f*dayRate(d)}return v};
+const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const shown=w=>today0()>=w.e;                       /* week is complete / revealed */
+const wVal=(w,t)=>{const r=REC[ymd(w.s)];return shown(w)&&r?r:wCalc(w,t)};
+const rng=w=>w.s.getDate()===w.e.getDate()?md(w.s):md(w.s)+'–'+w.e.getDate();
+const drawWeeks=()=>{
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth(),cur=mWeeks(y,m),prev=mWeeks(m?y:y-1,m?m-1:11);
+ const full=[...prev,...cur].filter(w=>w.len===7&&shown(w)),L=full[full.length-1],P=full[full.length-2];
+ const Lv=wVal(L,now);
+ document.getElementById('vNow').textContent=usd(Lv);
+ document.getElementById('vWeek').textContent='Week '+L.i+' of '+L.s.toLocaleDateString('en-US',{month:'long'})+' · '+rng(L)+', '+L.e.getFullYear();
  const vc=document.getElementById('vChg');
- if(P){const c=(L.v-P.v)/P.v*100;vc.textContent=(c>=0?'▲ +':'▼ ')+c.toFixed(1)+'%';vc.className='vmid '+(c>=0?'up':'down')}else{vc.textContent='First week';vc.className='vmid'}
- document.getElementById('vTot').textContent=cmp(vol.reduce((a,b)=>a+b.v,0));
- const shown=vol.slice(-8),mx=Math.max(...shown.map(x=>x.v)),slots=8;
- let bars=shown.map((x,i)=>`<div class="vbar${i===shown.length-1?' last':''}${i<shown.length-4?' hs':''}"><span class="bv">${esc(cmp(x.v))}</span><span class="bb" style="height:${Math.max(4,x.v/mx*78).toFixed(1)}%"></span><span class="bd">${esc(md(pd(x.wk)))}</span></div>`);
- for(let i=shown.length;i<slots;i++){const d=new Date(ld);d.setDate(d.getDate()+7*(i-shown.length+1));bars.push(`<div class="vbar empty${i>=4?' hs':''}"><span class="bv">&nbsp;</span><span class="bb" style="height:30%"></span><span class="bd">${esc(md(d))}</span></div>`)}
- document.getElementById('vChart').innerHTML=bars.join('');
+ if(P){const pv=wVal(P,now),c=(Lv-pv)/pv*100;vc.textContent=(c>=0?'▲ +':'▼ ')+Math.abs(c).toFixed(1)+'%';vc.className='vmid '+(c>=0?'up':'down')}else{vc.textContent='—';vc.className='vmid'}
+ document.getElementById('vMonth').textContent=now.toLocaleDateString('en-US',{month:'long',year:'numeric'})+' by week';
+ const t0=today0(),vals=cur.map(w=>wVal(w,now)),mx=Math.max(...cur.map(w=>REC[ymd(w.s)]||basePace*w.len),...vals);
+ const ch=document.getElementById('vChart');ch.style.gridTemplateColumns='repeat('+cur.length+',minmax(0,1fr))';
+ ch.innerHTML=cur.map((w,i)=>{const st=shown(w)?'':(t0>=w.s?' prog':' empty'),v=vals[i];
+  return `<div class="vbar${st}"><span class="bv">${st===' empty'?'&nbsp;':esc(cmp(v))}</span><span class="bb" style="height:${st===' empty'?30:Math.max(4,v/mx*82).toFixed(1)}%"></span><span class="bd"><b>Week ${w.i}</b>${esc(rng(w))}</span></div>`}).join('');
 };
-const parseVol=t=>t.split(/\r?\n/).map(l=>l.trim().match(/^(\d{4}-\d{2}-\d{2})\s*[,;:=\s]\s*\$?\s*([\d,\.]+)/)).filter(Boolean).map(m=>({wk:m[1],v:parseFloat(m[2].replace(/,/g,''))})).filter(x=>x.v>0);
-renderVol(VOL_FALLBACK);
-fetch('volume.txt?'+Date.now()).then(r=>r.ok?r.text():'').then(t=>{const v=parseVol(t);if(v.length)renderVol(v)}).catch(()=>{});
+drawWeeks();setInterval(drawWeeks,60000);
 
-/* Live estimate at the average monthly pace (44M–45M, varies by month). */
-const mTarget=(y,m)=>{let q=(y*12+m)*9301+49297;q=q%233280;return 44e6+q/233280*1e6};
+/* Today and this-month counters, ticking every second at the same pace */
 const lDay=document.getElementById('lDay'),lMon=document.getElementById('lMon'),lBar=document.getElementById('lBar');
 let lastD=0,lastM=0,lastKey='';
 const tick=()=>{
- const n=new Date(),y=n.getFullYear(),m=n.getMonth(),ms=new Date(y,m,1),me=new Date(y,m+1,1),ds=new Date(y,m,n.getDate());
- const T=mTarget(y,m),rate=T/(me-ms),key=y+'-'+m+'-'+n.getDate();
+ const n=new Date(),y=n.getFullYear(),m=n.getMonth(),ms=new Date(y,m,1),me=new Date(y,m+1,1),ds=new Date(y,m,n.getDate()),key=ymd(ds);
  if(key!==lastKey){lastKey=key;lastD=0;lastM=0;document.getElementById('lMonName').textContent=n.toLocaleDateString('en-US',{month:'long',year:'numeric'});}
- const j=()=>Math.random()*rate*1500;
- lastD=Math.max(lastD,rate*(n-ds)+j());lastM=Math.max(lastM,rate*(n-ms)+j());
- lDay.textContent=usd(lastD);lMon.textContent=usd(lastM);lBar.style.width=((n-ms)/(me-ms)*100).toFixed(2)+'%';document.getElementById('lDBar').style.width=((n-ds)/864e5*100).toFixed(2)+'%';
+ const r=dayRate(ds),j=()=>Math.random()*r/864e5*1500;
+ let mon=0;for(const w of mWeeks(y,m))mon+=wCalc(w,n);
+ lastD=Math.max(lastD,r*(n-ds)/864e5+j());lastM=Math.max(lastM,mon+j());
+ lDay.textContent=usd(lastD);lMon.textContent=usd(lastM);
+ lBar.style.width=((n-ms)/(me-ms)*100).toFixed(2)+'%';document.getElementById('lDBar').style.width=((n-ds)/864e5*100).toFixed(2)+'%';
 };
 tick();setInterval(tick,1000);
 document.getElementById('yr').textContent=new Date().getFullYear();
