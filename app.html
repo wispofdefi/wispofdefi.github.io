@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jack Insights</title>
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0d0e">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jack Insights">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Jack app: the same dark trading-terminal look as the website, laid out for a phone */
+:root{color-scheme:dark;--bg:#0b0d0e;--card:#131719;--card2:#181d1f;--line:#242b2e;--ink:#edf1f0;--mute:#8f9c98;--acc:#9be8cf;--acc2:#5fc9a8;--up:#6fe3b2;--down:#ff7a66;--gold:#e7c46a;
+ --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg)}
+body{color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0;font-weight:700}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;font-weight:600;font-size:16px;width:100%}
+.pri{background:var(--acc);color:#0b0d0e}
+.pri:active{background:var(--acc2)}
+.ghost{border:1px solid var(--line);background:var(--card)}
+.up{color:var(--up)}.down{color:var(--down)}
+.muted{color:var(--mute)}
+[hidden]{display:none!important}
+
+/* ---------- Onboarding ---------- */
+#onb{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 0%,#13302a 0%,var(--bg) 60%);z-index:20;padding-top:var(--st)}
+.onb-top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
+.onb-top b{font-family:"Space Grotesk";font-size:18px;display:flex;align-items:center;gap:8px}
+.onb-top b img{width:28px;height:28px;border-radius:50%}
+#skip{color:var(--mute);font-weight:500;padding:8px 4px}
+#slides{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:center;padding:0 28px;text-align:center}
+.art{height:min(42vh,300px);display:flex;align-items:center;justify-content:center;margin-bottom:30px;position:relative}
+.slide h1{font-size:30px;margin-bottom:12px}
+.slide p{color:var(--mute);margin:0 auto;max-width:330px;font-size:16px}
+.avatar-glow{width:190px;height:190px;border-radius:50%;padding:5px;background:conic-gradient(from 200deg,var(--acc),#2c6e5c,var(--acc));box-shadow:0 0 80px rgba(155,232,207,.35)}
+.avatar-glow img{width:100%;height:100%;border-radius:50%;display:block;border:4px solid var(--bg)}
+.mini-cards{display:grid;gap:10px;width:100%;max-width:300px}
+.mini{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left}
+.mini img{width:34px;height:34px;border-radius:50%}
+.mini b{flex:1;font-weight:600}
+.mini span{font-family:"Space Grotesk";font-weight:700}
+.mini small{display:block;font-size:12px}
+.mini:nth-child(2){transform:translateX(18px)}.mini:nth-child(3){transform:translateX(-10px)}
+.art-bars{display:flex;align-items:flex-end;gap:14px;height:200px;padding:20px 24px 16px;background:var(--card);border:1px solid var(--line);border-radius:22px}
+.art-bars i{width:34px;border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,var(--acc),#2c6e5c)}
+.art-bars i:last-child{background:repeating-linear-gradient(135deg,rgba(155,232,207,.55) 0 6px,rgba(155,232,207,.18) 6px 12px)}
+.art-vip{position:relative;width:250px;height:250px;display:flex;align-items:center;justify-content:center}
+.crown{width:120px;height:120px;border-radius:34px;background:linear-gradient(145deg,#2a2412,#15130b);border:1px solid #4a3f1d;display:flex;align-items:center;justify-content:center;box-shadow:0 0 70px rgba(231,196,106,.25)}
+.orb{position:absolute;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap}
+.orb svg{width:16px;height:16px}
+.o1{top:4px;left:-10px}.o2{top:40px;right:-40px}.o3{bottom:52px;left:-40px}.o4{bottom:4px;right:-14px}
+.onb-bot{padding:18px 24px calc(22px + var(--sb))}
+.dots{display:flex;justify-content:center;gap:7px;margin-bottom:20px}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--line);transition:.25s}
+.dots i.on{width:24px;background:var(--acc)}
+
+/* ---------- App shell ---------- */
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:calc(12px + var(--st)) 18px 12px;background:rgba(11,13,14,.92);backdrop-filter:blur(10px);border-bottom:1px solid transparent;z-index:5}
+.top.sc{border-color:var(--line)}
+.top .me{display:flex;align-items:center;gap:9px;font-family:"Space Grotesk";font-weight:700;font-size:19px;flex:1}
+.top .me img{width:34px;height:34px;border-radius:50%}
+#backBtn{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line)}
+.signin{height:38px;padding:0 16px;border-radius:12px;background:var(--acc);color:#0b0d0e;font-weight:600;font-size:14px}
+.uchip{width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,var(--acc),#2c6e5c);color:#0b0d0e;font-weight:700;font-family:"Space Grotesk";display:flex;align-items:center;justify-content:center}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px calc(96px + var(--sb))}
+.scr{display:none;animation:in .25s ease}
+.scr.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hello{margin:8px 0 16px}
+.hello small{color:var(--mute);font-size:14px}
+.hello h2{font-size:25px;margin-top:2px}
+.ttl{font-size:24px;margin:10px 0 4px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:14px}
+
+/* VIP banner */
+.vip{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:linear-gradient(120deg,#2a2412 0%,#171a14 55%,#13201c 100%);border:1px solid #4a3f1d;margin-bottom:16px}
+.vip:after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(rgba(231,196,106,.25),transparent 70%)}
+.vip .ic{flex:0 0 46px;height:46px;border-radius:14px;background:rgba(231,196,106,.12);border:1px solid #4a3f1d;display:flex;align-items:center;justify-content:center}
+.vip div{flex:1}
+.vip b{display:block;font-family:"Space Grotesk";font-size:17px;color:var(--gold)}
+.vip small{color:#c9c1a6;font-size:13px;line-height:1.35;display:block}
+.vip span{position:relative;z-index:1;flex:0 0 auto;padding:9px 14px;border-radius:12px;background:var(--gold);color:#1a1608;font-weight:700;font-size:13px}
+
+/* 4 boxes */
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{position:relative;display:flex;flex-direction:column;min-height:168px;padding:15px;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden;text-align:left}
+.box:active{background:var(--card2)}
+.box .bh{display:flex;align-items:center;justify-content:space-between;margin-bottom:auto}
+.box .bi{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(155,232,207,.1)}
+.box .bi svg{width:19px;height:19px}
+.box .ar{color:var(--mute);font-size:18px}
+.box label{display:block;color:var(--mute);font-size:12.5px;margin-top:12px}
+.box .big{font-family:"Space Grotesk";font-weight:700;font-size:22px;line-height:1.15;letter-spacing:-.02em}
+.box .sm{font-size:12.5px;font-weight:600;margin-top:2px}
+.box .spk{position:absolute;left:0;right:0;bottom:0;width:100%;height:30px;opacity:.5}
+.box.hasspk{padding-bottom:34px}
+.logos{display:flex;margin-top:10px}
+.logos img{width:30px;height:30px;border-radius:9px;border:2px solid var(--card);margin-left:-8px}
+.logos img:first-child{margin-left:0}
+.logos em{font-style:normal;width:30px;height:30px;border-radius:9px;margin-left:-8px;background:var(--card2);border:2px solid var(--card);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--acc)}
+
+/* lists */
+.sect{display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 10px}
+.sect h3{font-size:18px}
+.sect a{color:var(--acc);font-size:14px;font-weight:600}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:13px 15px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row img{width:36px;height:36px;border-radius:50%}
+.row .nm{flex:1}
+.row .nm b{display:block;font-weight:600}
+.row .nm small{color:var(--mute);font-size:12.5px}
+.row .pr{text-align:right;font-family:"Space Grotesk";font-weight:700}
+.row .pr small{display:block;font-family:Inter;font-weight:600;font-size:12.5px}
+.row svg.sp{width:56px;height:24px}
+.fu{color:var(--up)!important}.fd{color:var(--down)!important}
+.note{color:var(--mute);font-size:12.5px;margin:12px 4px 0}
+
+.srch{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--mute);margin-bottom:10px}
+.srch input{flex:1;height:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.sorts{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.sorts button{flex:0 0 auto;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:13px;font-weight:600}
+.sorts button.on{background:rgba(155,232,207,.12);border-color:#2c6e5c;color:var(--acc)}
+.rk{width:22px;flex:0 0 22px;font-size:12px;color:var(--mute);text-align:center}
+.row .nm small em{font-style:normal;margin-left:6px}
+/* stats */
+.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.stat label{color:var(--mute);font-size:13px;display:flex;align-items:center;gap:7px}
+.stat label i{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 4px rgba(111,227,178,.15)}
+.stat .v{font-family:"Space Grotesk";font-weight:700;font-size:28px;letter-spacing:-.02em;margin-top:2px}
+.bar{height:5px;border-radius:5px;background:var(--line);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chart{display:grid;gap:8px;height:190px;align-items:end;margin-top:14px}
+.vb{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:5px}
+.vb .bv{font-size:10.5px;color:var(--mute);font-weight:600}
+.vb .bb{width:100%;max-width:38px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--acc),#2c6e5c)}
+.vb.prog .bb{background:repeating-linear-gradient(135deg,rgba(155,232,207,.55) 0 6px,rgba(155,232,207,.18) 6px 12px)}
+.vb.empty .bb{background:none;border:1.5px dashed var(--line)}
+.vb .bd{font-size:10.5px;color:var(--mute);text-align:center;line-height:1.25}
+.vb .bd b{display:block;color:var(--ink);font-size:11px}
+
+/* partners */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pgrid a{aspect-ratio:1;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.pgrid img{width:100%;height:100%;display:block}
+.cta{margin-top:18px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.cta h3{font-size:18px;margin-bottom:6px}
+.cta p{color:var(--mute);margin:0 0 14px;font-size:14px}
+
+/* VIP plans */
+.plan{position:relative;padding:18px;border-radius:22px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}
+.plan.best{border-color:#6b5a26;background:linear-gradient(160deg,#211d10,var(--card) 60%)}
+.plan .tag{position:absolute;top:16px;right:16px;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--gold);color:#1a1608}
+.plan h3{font-size:18px}
+.plan .price{font-family:"Space Grotesk";font-weight:700;font-size:32px;margin:6px 0 2px}
+.plan .price small{font-size:14px;color:var(--mute);font-weight:500;font-family:Inter}
+.plan .price s{font-size:20px;color:var(--mute);font-weight:500;text-decoration-color:var(--down);text-decoration-thickness:2px;margin-right:4px}
+.pnote{font-size:12.5px;color:var(--mute)}
+.plan ul{list-style:none;padding:0;margin:12px 0 16px;display:grid;gap:8px}
+.plan li{display:flex;gap:9px;font-size:14px;color:#cfd8d5}
+.plan li:before{content:"";flex:0 0 18px;height:18px;border-radius:50%;background:rgba(155,232,207,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239be8cf' stroke-width='3'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat;margin-top:1px}
+.plan.best .btn.pri{background:var(--gold);color:#1a1608}
+.how{display:grid;gap:10px;margin:6px 0 4px}
+.how div{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#cfd8d5}
+.how b{flex:0 0 26px;height:26px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--acc)}
+.warn{margin-top:16px;padding:14px;border-radius:16px;background:rgba(255,122,102,.07);border:1px solid rgba(255,122,102,.25);font-size:12.5px;color:#d9b3ab}
+
+/* community + profile */
+.links{display:grid;gap:10px}
+.lnk{display:flex;align-items:center;gap:14px;padding:15px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.lnk .li{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--card2)}
+.lnk .li svg{width:21px;height:21px}
+.lnk div{flex:1}
+.lnk b{display:block;font-weight:600}
+.lnk small{color:var(--mute);font-size:13px}
+.prof{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}
+.prof .uc{width:72px;height:72px;border-radius:50%;background:linear-gradient(145deg,var(--acc),#2c6e5c);color:#0b0d0e;font:700 28px "Space Grotesk";display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.prof h3{font-size:20px}
+.prof p{color:var(--mute);margin:4px 0 16px;font-size:14px}
+
+/* bottom nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(8px + var(--sb));background:rgba(15,18,19,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:6}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--mute);padding:4px 0}
+nav.tabs svg{width:23px;height:23px}
+nav.tabs a.on{color:var(--acc)}
+nav.tabs a.vipt.on{color:var(--gold)}
+
+/* auth sheet */
+#sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
+.sh{width:100%;max-height:92vh;overflow-y:auto;background:#101415;border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:10px 20px calc(24px + var(--sb));animation:up .28s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:42px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 16px}
+.sh h2{font-size:24px;margin-bottom:4px}
+.sh .sub{margin-bottom:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:16px}
+.seg button{height:40px;border-radius:11px;font-weight:600;color:var(--mute);font-size:14px}
+.seg button.on{background:var(--card2);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.fld input{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 14px;outline:none}
+.fld input:focus{border-color:var(--acc)}
+.pw{position:relative}
+.pw button{position:absolute;right:6px;top:6px;height:38px;padding:0 10px;color:var(--mute);font-size:13px;font-weight:600}
+.forgot{display:block;text-align:right;color:var(--acc);font-size:13px;font-weight:600;margin:-4px 0 14px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px;margin:14px 0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.err{min-height:20px;font-size:13px;color:var(--down);margin:0 0 10px}
+.err.ok{color:var(--up)}
+.terms{font-size:12px;color:var(--mute);text-align:center;margin-top:14px}
+
+#chart{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;animation:in .2s ease}
+.chtop{display:flex;align-items:center;gap:11px;padding:calc(12px + var(--st)) 16px 12px;border-bottom:1px solid var(--line)}
+.chtop button{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line)}
+.chtop img{width:34px;height:34px;border-radius:50%}
+.chn{flex:1}.chn b{display:block;font-weight:600}.chn small{color:var(--mute);font-size:12px}
+.chp{text-align:right}.chp b{display:block;font-family:"Space Grotesk";font-size:18px}.chp small{font-size:12.5px;font-weight:600}
+#tvBox{flex:1;min-height:0}
+.chbot{padding:12px 16px calc(12px + var(--sb));border-top:1px solid var(--line)}
+/* plans, badges, checkout, admin */
+.badge{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;font:700 11px/1 Inter,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.badge.vip{background:linear-gradient(135deg,#f3d98b,#c99a2e);color:#1a1608;box-shadow:0 0 18px rgba(231,196,106,.35)}
+.badge.premium{background:rgba(155,232,207,.14);color:var(--acc);border:1px solid #2c6e5c}
+.badge.pending{background:rgba(255,255,255,.06);color:var(--mute);border:1px solid var(--line)}
+.uchip.vip{background:linear-gradient(145deg,#f3d98b,#c99a2e);box-shadow:0 0 0 2px var(--bg),0 0 0 4px #e7c46a}
+.uchip.premium{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #2c6e5c}
+.prof .uc.vip{background:linear-gradient(145deg,#f3d98b,#c99a2e);box-shadow:0 0 0 3px var(--card),0 0 0 5px #e7c46a}
+.pplan{margin:-6px 0 16px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.vip.up{background:linear-gradient(120deg,#13201c,#171a14 55%,#2a2412)}
+.vip.pr{background:linear-gradient(120deg,#2a2412,#1d1a0f 60%,#2a2412);border-color:#6b5a26}
+.myplan{display:flex;align-items:center;gap:12px;padding:15px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}
+.myplan div{flex:1}.myplan b{display:block}.myplan small{color:var(--mute);font-size:13px}
+.plan.cur{border-color:#2c6e5c}
+.plan .btn[disabled]{opacity:.55}
+.ov{position:fixed;inset:0;z-index:31;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
+.paysum{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin:10px 0 14px}
+.paysum b{display:block;font-weight:600}.paysum small{color:var(--mute);font-size:13px}
+.payamt{text-align:right}.payamt s{display:block;color:var(--mute);font-size:13px;text-decoration-color:var(--down)}.payamt b{font:700 24px "Space Grotesk"}
+.seg3{grid-template-columns:1fr 1fr 1fr}
+.netw{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:14px;background:rgba(231,196,106,.08);border:1px solid #4a3f1d;font-size:13px;margin-bottom:12px}
+.netw span{color:var(--mute)}.netw b{color:var(--gold)}
+.step{font-size:14px;color:#cfd8d5;margin:0 0 12px}
+.qrw{width:184px;height:184px;margin:0 auto 12px;background:#fff;border-radius:16px;padding:10px;display:flex;align-items:center;justify-content:center}
+.qrw svg{width:100%;height:100%}
+.addr{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.addr code{flex:1;font-size:12.5px;word-break:break-all;color:var(--ink)}
+.addr button{height:36px;padding:0 14px;border-radius:10px;background:var(--acc);color:#0b0d0e;font-weight:600;font-size:13px}
+.warn2{font-size:12.5px;color:#d9b3ab;margin:0 0 14px}
+.soon{font-size:13px;color:var(--mute);text-align:center;margin:12px 0}
+#payF{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.okic{width:64px;height:64px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;margin:6px auto 14px}
+.adc{padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.adc .t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.adc b{display:block}.adc small{color:var(--mute);font-size:12.5px;display:block}
+.adc .ref{font-size:12px;word-break:break-all;margin:10px 0;padding:9px 11px;border-radius:11px;background:var(--bg);border:1px solid var(--line)}
+.adc .ref a{color:var(--acc)}
+.chk{font-size:12.5px;font-weight:600;margin-bottom:10px}
+.adc .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adc .acts .btn,.adc .acts3 .btn{min-height:42px;font-size:14px;border-radius:12px}
+.adc .acts3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.btn.red{background:rgba(255,122,102,.12);color:var(--down);border:1px solid rgba(255,122,102,.3)}
+.btn.gold{background:var(--gold);color:#1a1608}
+.empty{text-align:center;color:var(--mute);padding:30px 10px;font-size:14px}
+/* feed */
+.feedbar{margin-bottom:12px}
+.post{padding:15px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.post.sig{border-color:#4a3f1d;background:linear-gradient(170deg,#1c1a12,var(--card) 45%)}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ph small{color:var(--mute);font-size:12px}
+.ptag{display:inline-flex;align-items:center;gap:4px;font:700 10.5px/1 Inter;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:999px;background:rgba(155,232,207,.12);color:var(--acc)}
+.ptag.vipt{background:rgba(231,196,106,.14);color:var(--gold)}
+.post h3{font-size:17px;margin-bottom:6px}
+.pb{margin:6px 0 0;font-size:14.5px;color:#d6dedb;white-space:pre-wrap;word-wrap:break-word}
+.sigh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sigh b{font:700 21px "Space Grotesk";flex:1 0 auto}
+.side{font:700 11.5px/1 Inter;padding:6px 9px;border-radius:8px}
+.side.long{background:rgba(111,227,178,.15);color:var(--up)}.side.short{background:rgba(255,122,102,.15);color:var(--down)}
+.pst{font-size:12px;font-weight:600}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sgrid .en{grid-column:span 2}
+.sgrid div{padding:9px 10px;border-radius:11px;background:var(--bg);border:1px solid var(--line)}
+.sgrid small{display:block;color:var(--mute);font-size:11px}.sgrid b{font:700 14px "Space Grotesk";overflow-wrap:anywhere}
+.pact{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.pact button,.pact select{height:34px;padding:0 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--ink);font:600 12.5px Inter}
+.pact .pdel{color:var(--down);margin-left:auto}
+.lock{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:24px 18px;border-radius:20px;border:1px solid #4a3f1d;background:linear-gradient(170deg,#1f1c10,var(--card));margin-bottom:12px}
+.lock b{font:700 18px "Space Grotesk";margin-top:4px}.lock small{color:var(--mute);font-size:13.5px;max-width:300px;margin-bottom:8px}
+.lock .btn{width:auto;min-height:44px}
+.ghostpost{height:120px;border-radius:18px;margin-bottom:12px;background:linear-gradient(90deg,var(--card),var(--card2),var(--card));border:1px solid var(--line);opacity:.5;filter:blur(1px)}
+nav.tabs a.dot{position:relative}nav.tabs a.dot:after{content:"";position:absolute;top:2px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--down);box-shadow:0 0 0 2px #0f1213}
+.aud{font-size:13px;color:var(--mute);margin:0 0 12px}.aud .gold{color:var(--gold)}
+.fld textarea{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:12px 14px;outline:none;resize:vertical}
+.fld textarea:focus{border-color:var(--acc)}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ls{display:grid;grid-template-columns:1fr 1fr;gap:6px;height:50px}
+.lsb{border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;color:var(--mute)}
+.lsb.on[data-side=long]{background:rgba(111,227,178,.15);color:var(--up);border-color:#2c6e5c}
+.lsb.on[data-side=short]{background:rgba(255,122,102,.15);color:var(--down);border-color:rgba(255,122,102,.4)}
+.chkrow{display:flex;align-items:center;gap:10px;font-size:14px;margin:4px 0 12px;color:#cfd8d5}
+.chkrow input{width:20px;height:20px;accent-color:var(--acc)}
+/* avatars and logo mark */
+.mark{width:28px;height:28px;border-radius:8px;flex:0 0 28px}
+.av{width:36px;height:36px;flex:0 0 36px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#2a3a36,#1a2421);color:var(--acc);font:700 15px "Space Grotesk";border:1px solid var(--line)}
+.av img,.uc img{width:100%;height:100%;object-fit:cover;display:block}
+.av.premium{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #2c6e5c}
+.av.vip{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #e7c46a;color:var(--gold)}
+.prof .uc{overflow:hidden}
+.prof .uc.hasph{background:var(--card2)}
+.chphoto{font-size:13px;font-weight:600;color:var(--acc);margin:-2px 0 10px;cursor:pointer}
+.logo-glow{width:190px;height:190px;border-radius:52px;background:linear-gradient(160deg,#17352d,#0f1a17);border:1px solid #2c6e5c;display:flex;align-items:center;justify-content:center;box-shadow:0 0 90px rgba(155,232,207,.28)}
+.logo-glow svg{width:130px;height:130px}
+#toast{position:fixed;left:50%;bottom:calc(92px + var(--sb));transform:translateX(-50%) translateY(20px);opacity:0;padding:11px 16px;border-radius:14px;background:#1d2426;border:1px solid var(--line);font-size:14px;transition:.25s;z-index:40;pointer-events:none;width:max-content;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<!-- ============ ONBOARDING (first open only) ============ -->
+<section id="onb" hidden>
+ <div class="onb-top"><b><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#132a24"/><rect x="13" y="34" width="9" height="15" rx="2" fill="#ff7a66"/><rect x="27.5" y="25" width="9" height="21" rx="2" fill="#9be8cf"/><rect x="42" y="15" width="9" height="25" rx="2" fill="#9be8cf"/></svg>Jack Insights</b><button id="skip">Skip</button></div>
+ <div id="slides">
+  <div class="slide">
+   <div class="art"><div class="logo-glow"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="34" width="9" height="15" rx="2" fill="#ff7a66"/><line x1="17.5" y1="29" x2="17.5" y2="53" stroke="#ff7a66" stroke-width="1.6"/><rect x="27.5" y="25" width="9" height="21" rx="2" fill="#9be8cf"/><line x1="32" y1="19" x2="32" y2="50" stroke="#9be8cf" stroke-width="1.6"/><rect x="42" y="15" width="9" height="25" rx="2" fill="#9be8cf"/><line x1="46.5" y1="9" x2="46.5" y2="44" stroke="#9be8cf" stroke-width="1.6"/></svg></div></div>
+   <h1>Welcome to Jack Insights</h1>
+   <p>Crypto trading, explained without the hype. Daily market breakdowns and honest reviews in your pocket.</p>
+  </div>
+  <div class="slide">
+   <div class="art"><div class="mini-cards" id="onbCoins"></div></div>
+   <h1>Watch the market live</h1>
+   <p>Real-time prices for the coins I watch every day: BTC, ETH, SOL, BNB, XRP and gold.</p>
+  </div>
+  <div class="slide">
+   <div class="art"><div class="art-bars"><i style="height:62%"></i><i style="height:72%"></i><i style="height:58%"></i><i style="height:88%"></i><i style="height:40%"></i></div></div>
+   <h1>Real results, every week</h1>
+   <p>Follow my recorded trading volume, updated every week. No guesswork, just the numbers.</p>
+  </div>
+  <div class="slide">
+   <div class="art"><div class="art-vip">
+    <div class="crown"><svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#e7c46a" stroke-width="1.6" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/><path d="M5 19h14"/></svg></div>
+    <span class="orb o1"><svg viewBox="0 0 24 24" fill="none" stroke="#9be8cf" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Signals</span>
+    <span class="orb o2"><svg viewBox="0 0 24 24" fill="#9be8cf"><path d="M21.5 4.3L2.9 11.5c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.2-15c.3-1.3-.5-1.9-1.6-1.6z"/></svg>Market updates</span>
+    <span class="orb o3"><svg viewBox="0 0 24 24" fill="none" stroke="#e7c46a" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>Premium packages</span>
+    <span class="orb o4"><svg viewBox="0 0 24 24" fill="none" stroke="#9be8cf" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Private group</span>
+   </div></div>
+   <h1>Join the inner circle</h1>
+   <p>Go Premium or VIP for market updates, trading signals and exclusive packages. Or stay free and learn with the community.</p>
+  </div>
+ </div>
+ <div class="onb-bot">
+  <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>
+  <button class="btn pri" id="next">Next</button>
+ </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+ <header class="top" id="top">
+  <button id="backBtn" hidden aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="me"><button class="av" id="meAv" aria-label="Your profile"></button><span id="topTitle">Jack Insights</span></div>
+  <button class="signin" id="signBtn">Sign in</button>
+  <button class="uchip" id="uChip" hidden aria-label="Your profile"></button>
+ </header>
+
+ <main id="main">
+  <!-- HOME -->
+  <section class="scr" data-s="home">
+   <a class="vip" href="#vip" id="vipBan">
+    <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e7c46a" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg></div>
+    <div><b id="banT">Membership</b><small id="banS">Premium and VIP: market updates, signals and more</small></div>
+    <span id="banB">See plans</span>
+   </a>
+   <div class="hello"><small id="greet">Good day</small><h2><span id="hName">Welcome, trader</span> <span id="hBadge"></span></h2></div>
+   <div class="grid4">
+    <a class="box" href="#stats">
+     <div class="bh"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="#9be8cf" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="ar">›</span></div>
+     <label>Last week volume</label>
+     <div class="big" id="bVol">$0</div>
+     <div class="sm" id="bVolC">—</div>
+    </a>
+    <a class="box hasspk" href="#markets">
+     <div class="bh"><span class="bi"><img src="coins/btc.png" alt="" width="22" height="22" style="border-radius:50%"></span><span class="ar">›</span></div>
+     <label>Bitcoin</label>
+     <div class="big" id="bBtc">$0</div>
+     <div class="sm" id="bBtcC">—</div>
+     <svg class="spk" id="bSpk" viewBox="0 0 100 30" preserveAspectRatio="none"></svg>
+    </a>
+    <a class="box" href="#partners">
+     <div class="bh"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="#9be8cf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12l3 3 5-6"/><path d="M12 3l2.4 1.8 3 .1.9 2.9 2.4 1.8-.9 2.9.9 2.9-2.4 1.8-.9 2.9-3 .1L12 21l-2.4-1.8-3-.1-.9-2.9L3.3 14.4l.9-2.9-.9-2.9 2.4-1.8.9-2.9 3-.1z"/></svg></span><span class="ar">›</span></div>
+     <label>Partners</label>
+     <div class="big">11 projects</div>
+     <div class="logos"><img src="partners/binance.jpg" alt=""><img src="partners/bybit.jpg" alt=""><img src="partners/bitget.jpg" alt=""><img src="partners/mexc.jpg" alt=""><em>+7</em></div>
+    </a>
+    <a class="box" href="#community">
+     <div class="bh"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="#9be8cf" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg></span><span class="ar">›</span></div>
+     <label>Community</label>
+     <div class="big">Join free</div>
+     <div class="sm muted">Daily notes on Telegram and X</div>
+    </a>
+   </div>
+
+   <div class="sect"><h3>Watchlist</h3><a href="#markets">See all</a></div>
+   <div class="list" id="homeList"></div>
+
+   <div class="cta" id="joinCta">
+    <h3>Create your free account</h3>
+    <p>Save your spot, join a membership plan and keep your profile on any device.</p>
+    <button class="btn pri" data-auth="up">Create account</button>
+   </div>
+  </section>
+
+  <!-- MARKETS -->
+  <section class="scr" data-s="markets">
+   <h2 class="ttl">Markets</h2>
+   <p class="sub" id="mktSub">Live prices for the coins I watch. Tap a coin to open its chart.</p>
+   <div class="seg" style="margin-bottom:14px"><button id="tWatch" class="on">My watchlist</button><button id="tAll">All coins</button></div>
+   <div id="pWatch"><div class="list" id="mktList"></div><p class="note">Prices in USD · 24h change</p></div>
+   <div id="pAll" hidden>
+    <div class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search coin or symbol" autocomplete="off"></div>
+    <div class="sorts" id="sorts"><button data-k="vol" class="on">Top volume</button><button data-k="up">Top gainers</button><button data-k="down">Top losers</button><button data-k="az">A–Z</button></div>
+    <div class="list" id="allList"><div class="row muted" style="justify-content:center;padding:28px">Loading the market…</div></div>
+    <button class="btn ghost" id="more" hidden style="margin-top:12px"></button>
+    <p class="note" id="allNote">Coins listed on TradingView · Prices in USD · 24h change</p>
+   </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="scr" data-s="stats">
+   <h2 class="ttl">Trading volume</h2>
+   <p class="sub">Volume tracked based on my regular monthly trading activity, updated every week.</p>
+   <div class="stat"><label>Last week</label><div class="v" id="sWeek">$0</div><div class="muted" style="font-size:13px" id="sWeekD"></div><div class="sm" id="sChg" style="font-weight:600;margin-top:6px"></div></div>
+   <div class="two">
+    <div class="stat"><label><i></i>Today</label><div class="v" style="font-size:21px" id="sDay">$0</div><div class="bar"><i id="sDBar"></i></div></div>
+    <div class="stat"><label><i></i><span id="sMonN">This month</span></label><div class="v" style="font-size:21px" id="sMon">$0</div><div class="bar"><i id="sMBar"></i></div></div>
+   </div>
+   <div class="stat"><label id="sChartT">This month by week</label><div class="chart" id="sChart"></div></div>
+  </section>
+
+  <!-- PARTNERS -->
+  <section class="scr" data-s="partners">
+   <h2 class="ttl">Projects I've worked with</h2>
+   <p class="sub">Exchanges and Web3 projects I've partnered with. Tap a logo to visit them on X.</p>
+   <div class="pgrid" id="pGrid"></div>
+   <div class="cta">
+    <h3>Work with me</h3>
+    <p>Launching a project, a listing or a campaign? I only promote projects I've reviewed myself.</p>
+    <a class="btn pri" href="https://t.me/wispofdefi_partnership" target="_blank" rel="noopener">Message me on Telegram</a>
+    <a class="btn ghost" style="margin-top:10px" href="mailto:wispofdefi.partnership@gmail.com">Email me</a>
+   </div>
+  </section>
+
+  <!-- VIP -->
+  <section class="scr" data-s="vip">
+   <h2 class="ttl" style="color:var(--gold)">Membership</h2>
+   <div class="seg" style="margin:12px 0 14px"><button id="msFeed" class="on">Feed</button><button id="msPlans">Plans</button></div>
+   <div id="feedPane">
+    <div class="feedbar"><div class="sorts" id="feedF" style="margin:0"><button data-f="all" class="on">All</button><button data-f="update">Market updates</button><button data-f="signal">Signals</button></div></div>
+    <button class="btn pri" id="newPost" hidden style="margin-bottom:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New post</button>
+    <div id="feed"></div>
+   </div>
+   <div id="plansPane" hidden>
+   <p class="sub">Pick a plan and pay right here in the app.</p>
+   <div id="myPlan"></div>
+   <div id="plans"></div>
+   <div class="stat">
+    <label style="margin-bottom:10px">How it works</label>
+    <div class="how">
+     <div><b>1</b><span>Tap <strong>Subscribe</strong> and pay with USDT (BEP20), card or other crypto.</span></div>
+     <div><b>2</b><span>Enter your transaction ID so the payment can be matched to you.</span></div>
+     <div><b>3</b><span>Once the payment is confirmed, your plan and badge turn on and you get the members group link.</span></div>
+    </div>
+   </div>
+   <div class="warn"><b>Not financial advice.</b> Market updates and signals are for learning only. Crypto is highly volatile and you can lose all of your money. Only trade what you can afford to lose.</div>
+   </div>
+  </section>
+
+  <!-- ADMIN (Jack only) -->
+  <section class="scr" data-s="admin">
+   <h2 class="ttl">Admin</h2>
+   <p class="sub">Check each payment, then approve it to turn on the member's plan for 30 days.</p>
+   <div class="seg" style="margin-bottom:14px"><button id="adPay" class="on">Payments</button><button id="adMem">Members</button></div>
+   <div id="adPays"></div>
+   <div id="adMems" hidden>
+    <div class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mq" type="search" placeholder="Search name or email" autocomplete="off"></div>
+    <div id="memList"></div>
+   </div>
+  </section>
+
+  <!-- COMMUNITY -->
+  <section class="scr" data-s="community">
+   <h2 class="ttl">Community</h2>
+   <p class="sub">Learn alongside other traders. Free to join.</p>
+   <div class="links">
+    <a class="lnk" href="https://t.me/insightsofjack" target="_blank" rel="noopener"><span class="li"><svg viewBox="0 0 24 24" fill="#2aabee"><path d="M21.5 4.3L2.9 11.5c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.2-15c.3-1.3-.5-1.9-1.6-1.6z"/></svg></span><div><b>Telegram channel</b><small>Daily market notes and alerts</small></div><span class="muted">›</span></a>
+    <a class="lnk" href="https://x.com/WispOfDeFi" target="_blank" rel="noopener"><span class="li"><svg viewBox="0 0 24 24" fill="#edf1f0"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></span><div><b>X</b><small>Quick takes and news</small></div><span class="muted">›</span></a>
+    <a class="lnk" href="https://www.instagram.com/hey_i_am_jack" target="_blank" rel="noopener"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#e1306c"/></svg></span><div><b>Instagram</b><small>Behind the trades</small></div><span class="muted">›</span></a>
+    <a class="lnk" href="https://coinmarketcap.com/community/profile/WispOfDefi" target="_blank" rel="noopener"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#3861fb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5c-.6.4-1.3.4-1.8-.1-.6-.6-.9-1.6-.9-3 0-2-1-3.3-2.4-3.3-1 0-1.8.7-2.6 2.2l-2 3.8V8.7c0-1-.4-1.6-1.2-1.6-.7 0-1.2.6-1.6 1.7L4.5 15"/><path d="M12 21a9 9 0 119-9"/></svg></span><div><b>CoinMarketCap</b><small>My community profile</small></div><span class="muted">›</span></a>
+   </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="scr" data-s="profile">
+   <div class="prof" id="profOut">
+    <div class="uc"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0b0d0e" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div>
+    <h3>You're not signed in</h3>
+    <p>Create a free account to keep your profile and join a membership plan.</p>
+    <button class="btn pri" data-auth="up">Create account</button>
+    <button class="btn ghost" style="margin-top:10px" data-auth="in">Sign in</button>
+   </div>
+   <div class="prof" id="profIn" hidden>
+    <div class="uc" id="pInit">J</div>
+    <label class="chphoto">Change photo<input type="file" id="photoIn" accept="image/*" hidden></label>
+    <h3 id="pName"></h3>
+    <p id="pMail"></p>
+    <div id="pPlan" class="pplan"></div>
+    <button class="btn ghost" id="signOut">Sign out</button>
+   </div>
+   <div class="links">
+    <a class="lnk" href="#vip"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#e7c46a" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg></span><div><b>Membership plans</b><small>Premium and VIP</small></div><span class="muted">›</span></a>
+    <a class="lnk" href="#admin" id="adminLink" hidden><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#e7c46a" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Admin</b><small>Approve payments and manage members</small></div><span class="muted" id="adminCount">›</span></a>
+    <a class="lnk" href="index.html" id="webLink"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#9be8cf" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></span><div><b>Full website</b><small>About me, work with me and more</small></div><span class="muted">›</span></a>
+    <a class="lnk" href="https://t.me/wispofdefi_partnership" target="_blank" rel="noopener"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#9be8cf" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></span><div><b>Contact Jack</b><small>Questions, partnerships and membership</small></div><span class="muted">›</span></a>
+   </div>
+   <p class="note" style="text-align:center;margin-top:20px">Jack · Crypto Trader &amp; Creator · Not financial advice</p>
+  </section>
+ </main>
+
+ <nav class="tabs" id="tabs">
+  <a href="#home" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Home</a>
+  <a href="#markets" data-t="markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Markets</a>
+  <a href="#stats" data-t="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Volume</a>
+  <a href="#vip" data-t="vip" class="vipt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>Membership</a>
+  <a href="#profile" data-t="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profile</a>
+ </nav>
+</div>
+
+<!-- ============ SIGN IN / CREATE ACCOUNT ============ -->
+<div id="sheet" hidden>
+ <div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="grab"></div>
+  <h2 id="shT">Create your account</h2>
+  <p class="sub" id="shS">Free. Takes less than a minute.</p>
+  <div class="seg"><button id="segUp" class="on">Create account</button><button id="segIn">Sign in</button></div>
+  <form id="authF" novalidate>
+   <div class="fld" id="nameF"><label for="aName">Your name</label><input id="aName" autocomplete="name" placeholder="e.g. Ali"></div>
+   <div class="fld"><label for="aMail">Email</label><input id="aMail" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com"></div>
+   <div class="fld"><label for="aPass">Password</label><div class="pw"><input id="aPass" type="password" autocomplete="new-password" placeholder="At least 6 characters"><button type="button" id="eye">Show</button></div></div>
+   <a href="#" class="forgot" id="forgot" hidden>Forgot password?</a>
+   <p class="err" id="aErr"></p>
+   <button class="btn pri" id="aGo" type="submit">Create account</button>
+  </form>
+  <div id="gWrap"><div class="or">or</div>
+   <button class="btn ghost" id="gBtn"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+  </div>
+  <p class="terms">By continuing you agree to use this app for learning only. Not financial advice.</p>
+ </div>
+</div>
+
+<!-- ============ COIN CHART (TradingView) ============ -->
+<div id="chart" hidden>
+ <div class="chtop">
+  <button id="chClose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <img id="chLogo" alt=""><div class="chn"><b id="chName"></b><small id="chSym"></small></div>
+  <div class="chp"><b id="chPrice"></b><small id="chChg"></small></div>
+ </div>
+ <div id="tvBox"></div>
+ <div class="chbot"><a class="btn pri" id="chOpen" href="#" target="_blank" rel="noopener">Open in TradingView</a></div>
+</div>
+
+<!-- ============ CHECKOUT ============ -->
+<div id="pay" class="ov" hidden>
+ <div class="sh" role="dialog" aria-modal="true" aria-labelledby="payT">
+  <div class="grab"></div>
+  <div id="payForm">
+   <h2 id="payT">Checkout</h2>
+   <div class="paysum"><div><b id="payPlan"></b><small id="payPer"></small></div><div class="payamt"><s id="payOld"></s><b id="payAmt"></b></div></div>
+   <div class="seg seg3"><button type="button" data-m="usdt" class="on">USDT</button><button type="button" data-m="card">Card</button><button type="button" data-m="crypto">Other crypto</button></div>
+   <div data-pane="usdt">
+    <div class="netw"><span>Network</span><b>BNB Smart Chain (BEP20)</b></div>
+    <p class="step">Send exactly <b id="usdtAmt"></b> to this address:</p>
+    <div class="qrw" id="qr"></div>
+    <div class="addr"><code id="addr"></code><button type="button" id="copyAddr">Copy</button></div>
+    <p class="warn2">Only send <b>USDT on BEP20</b>. Other coins or networks will be lost.</p>
+   </div>
+   <div data-pane="card" hidden>
+    <p class="step">Pay by Visa or Mastercard. The payment page opens in a new window.</p>
+    <a class="btn pri" id="cardBtn" target="_blank" rel="noopener">Pay by card</a>
+    <p class="soon" id="cardSoon">Card payments are coming soon. Please use USDT for now.</p>
+   </div>
+   <div data-pane="crypto" hidden>
+    <p class="step">Pay with BTC, ETH, SOL, TRX and many more. The payment page opens in a new window.</p>
+    <a class="btn pri" id="cryptoBtn" target="_blank" rel="noopener">Pay with crypto</a>
+    <p class="soon" id="cryptoSoon">Other crypto payments are coming soon. Please use USDT for now.</p>
+   </div>
+   <form id="payF" novalidate>
+    <div class="fld"><label for="payRef" id="payRefL">Transaction hash (TxID)</label><input id="payRef" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x…"></div>
+    <p class="err" id="payErr"></p>
+    <button class="btn pri" id="payGo" type="submit">I've paid</button>
+   </form>
+   <p class="terms">Questions? <a href="https://t.me/wispofdefi_partnership" target="_blank" rel="noopener" style="color:var(--acc)">Message Jack</a></p>
+  </div>
+  <div id="payDone" hidden style="text-align:center;padding:10px 0 4px">
+   <div class="okic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0b0d0e" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></div>
+   <h2>Payment sent for review</h2>
+   <p class="sub" id="payDoneS" style="margin:8px auto 18px;max-width:320px"></p>
+   <button class="btn pri" id="payClose">Done</button>
+  </div>
+ </div>
+</div>
+
+<!-- ============ NEW POST (admin) ============ -->
+<div id="post" class="ov" hidden>
+ <div class="sh" role="dialog" aria-modal="true" aria-labelledby="postT">
+  <div class="grab"></div>
+  <h2 id="postT">New post</h2>
+  <div class="seg" style="margin:12px 0"><button type="button" data-pt="update" class="on">Market update</button><button type="button" data-pt="signal">Signal</button></div>
+  <p class="aud" id="postAud"></p>
+  <form id="postF" novalidate>
+   <div id="fUpd">
+    <div class="fld"><label for="pTitle">Title (optional)</label><input id="pTitle" placeholder="e.g. BTC holding the 95K support"></div>
+    <div class="fld"><label for="pBody">Update</label><textarea id="pBody" rows="6" placeholder="What's happening in the market?"></textarea></div>
+   </div>
+   <div id="fSig" hidden>
+    <div class="two2"><div class="fld"><label for="sPair">Pair</label><input id="sPair" placeholder="BTC/USDT" autocapitalize="characters"></div>
+     <div class="fld"><label>Direction</label><div class="ls"><button type="button" class="lsb on" data-side="long">Long</button><button type="button" class="lsb" data-side="short">Short</button></div></div></div>
+    <div class="two2"><div class="fld"><label for="sEntry">Entry</label><input id="sEntry" inputmode="decimal" placeholder="96,500 – 97,000"></div><div class="fld"><label for="sLev">Leverage (optional)</label><input id="sLev" inputmode="numeric" placeholder="10"></div></div>
+    <div class="three"><div class="fld"><label for="sTp1">TP1</label><input id="sTp1" inputmode="decimal"></div><div class="fld"><label for="sTp2">TP2</label><input id="sTp2" inputmode="decimal"></div><div class="fld"><label for="sTp3">TP3</label><input id="sTp3" inputmode="decimal"></div></div>
+    <div class="fld"><label for="sSl">Stop loss</label><input id="sSl" inputmode="decimal"></div>
+    <div class="fld"><label for="sNote">Note (optional)</label><textarea id="sNote" rows="3" placeholder="Reason, risk, etc."></textarea></div>
+   </div>
+   <label class="chkrow"><input type="checkbox" id="pShare"> Also share to my Telegram channel</label>
+   <p class="err" id="postErr"></p>
+   <button class="btn pri" id="postGo" type="submit">Post</button>
+  </form>
+ </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="qr.js"></script>
+<script>
+/* =========================================================
+   SETTINGS: edit these
+   ========================================================= */
+/* VIP plans shown on the VIP screen. */
+const PLANS=[
+ {id:'premium',name:'Premium',renew:'$50',old:'$50',price:'$35',per:'/ first month',note:'Then $50 / month',best:false,feat:['Market updates','Daily market notes in the private group','Discounted price for your first month']},
+ {id:'vip',name:'VIP',old:'$100',price:'$75',per:'/ month',note:'',best:true,tag:'Popular choice',feat:['Market updates','Trading signals','Exclusive VIP packages']}
+];
+/* Payments */
+const PAYMENT={
+ usdtBep20:'',          /* your USDT wallet address on BNB Smart Chain (BEP20), starts with 0x */
+ cardLink:{premium:'',vip:''},    /* card payment links (Stripe / Lemon Squeezy), one per plan */
+ cryptoLink:{premium:'',vip:''}   /* other-crypto payment links (NOWPayments etc.), one per plan */
+};
+const ADMIN_EMAILS=['wispofdefi.partnership@gmail.com'];  /* who can approve payments */
+const CONTACT_TG='https://t.me/wispofdefi_partnership'; /* your Telegram for questions */
+const VIP_GROUP='https://t.me/wispofdefi_partnership';     /* link members get after approval (your private VIP group invite) */
+/* Firebase (free accounts). Paste the config from your Firebase project here.
+   While it is null, the sign-in screen shows but accounts are not saved. */
+const FIREBASE_CONFIG=null;
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2800)};
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- Onboarding ---------- */
+const onb=$('onb'),app=$('app'),slides=$('slides'),dots=[...$('dots').children],nx=$('next');
+let idx=0;
+const setIdx=i=>{idx=i;dots.forEach((d,k)=>d.classList.toggle('on',k===i));nx.textContent=i===dots.length-1?'Get started':'Next';$('skip').style.visibility=i===dots.length-1?'hidden':'visible'};
+slides.addEventListener('scroll',()=>{const i=Math.round(slides.scrollLeft/slides.clientWidth);if(i!==idx)setIdx(i)},{passive:true});
+const go=i=>slides.scrollTo({left:i*slides.clientWidth,behavior:'smooth'});
+const finish=()=>{store.set('jack_onb','1');onb.hidden=true;app.hidden=false;route()};
+nx.addEventListener('click',()=>idx<dots.length-1?go(idx+1):finish());
+$('skip').addEventListener('click',finish);
+if(store.get('jack_onb')||/[?&]skipintro/.test(location.search)){app.hidden=false}else{onb.hidden=false;setIdx(0)}
+
+/* ---------- Routing ---------- */
+const TITLES={admin:'Admin',home:'Jack Insights',markets:'Markets',stats:'Volume',partners:'Partners',vip:'Membership',community:'Community',profile:'Profile'};
+const TABS=['home','markets','stats','vip','profile'];
+const route=()=>{
+ let s=(location.hash||'#home').slice(1);if(!TITLES[s])s='home';
+ document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.dataset.s===s));
+ document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===s||(!TABS.includes(s)&&a.dataset.t==='home')));
+ $('topTitle').textContent=TITLES[s];
+ const sub=!TABS.includes(s);$('backBtn').hidden=!sub;$('meAv').hidden=sub;
+ $('main').scrollTop=0;
+};
+addEventListener('hashchange',route);
+$('backBtn').addEventListener('click',()=>history.length>1?history.back():(location.hash='#home'));
+$('main').addEventListener('scroll',()=>$('top').classList.toggle('sc',$('main').scrollTop>4),{passive:true});
+route();
+
+const h=new Date().getHours();$('greet').textContent=h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+
+/* ---------- Coins and live prices (same sources as the website) ---------- */
+const coins=[
+ {id:'bitcoin',bn:'btcusdt',s:'BTC',n:'Bitcoin',logo:'coins/btc.png',p:97250,ch:2.1},
+ {id:'ethereum',bn:'ethusdt',s:'ETH',n:'Ethereum',logo:'coins/eth.png',p:3620,ch:3.4},
+ {id:'solana',bn:'solusdt',s:'SOL',n:'Solana',logo:'coins/sol.png',p:228,ch:-1.8},
+ {id:'binancecoin',bn:'bnbusdt',s:'BNB',n:'BNB',logo:'coins/bnb.png',p:705,ch:0.9},
+ {id:'ripple',bn:'xrpusdt',s:'XRP',n:'XRP',logo:'coins/xrp.png',p:2.31,ch:-2.6},
+ {id:'tether-gold',s:'XAUT',n:'Tether Gold',logo:'coins/xaut.png',p:4210,ch:0.4,tv:'OKX:XAUTUSDT'}
+];
+let seed=42;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+coins.forEach(c=>{let v=100;c.sp=Array.from({length:24},()=>v+=(rnd()-.47)*4+(c.ch/24))});
+const fp=p=>'$'+(p>=1000?p.toLocaleString('en-US',{maximumFractionDigits:0}):p>=1?p.toFixed(2):p.toFixed(4));
+const pct=c=>(c>=0?'▲ ':'▼ ')+Math.abs(c).toFixed(2)+'%';
+const spk=(a,up,w,hh)=>{const mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;return a.map((v,i)=>(i/(a.length-1)*w).toFixed(1)+','+(hh-2-(v-mn)/r*(hh-6)).toFixed(1)).join(' ')};
+const tvLogo=s=>'https://s3-symbol-logo.tradingview.com/crypto/XTVC'+s+'.svg';
+const tvSym=c=>c.tv||('BINANCE:'+c.s+'USDT');
+const tvUrl=c=>'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(tvSym(c));
+const row=c=>{const up=c.ch>=0;return `<a class="row" href="${esc(tvUrl(c))}" target="_blank" rel="noopener" data-c="${esc(c.s)}"><img src="${esc(c.logo)}" alt=""><span class="nm"><b>${esc(c.n)}</b><small>${esc(c.s)}</small></span><svg class="sp" viewBox="0 0 56 24" preserveAspectRatio="none"><polyline points="${spk(c.sp,up,56,24)}" fill="none" stroke="${up?'var(--up)':'var(--down)'}" stroke-width="1.8"/></svg><span class="pr"><span class="${c.fl||''}">${esc(fp(c.p))}</span><small class="${up?'up':'down'}">${esc(pct(c.ch))}</small></span></a>`};
+const render=()=>{
+ $('mktList').innerHTML=coins.map(row).join('');
+ $('homeList').innerHTML=coins.slice(0,4).map(row).join('');
+ const b=coins[0],up=b.ch>=0;
+ $('bBtc').textContent=fp(b.p);$('bBtcC').textContent=pct(b.ch);$('bBtcC').className='sm '+(up?'up':'down');
+ const pts=spk(b.sp,up,100,30);
+ $('bSpk').innerHTML=`<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${up?'#6fe3b2':'#ff7a66'}" stop-opacity=".35"/><stop offset="1" stop-color="${up?'#6fe3b2':'#ff7a66'}" stop-opacity="0"/></linearGradient></defs><polygon points="0,30 ${pts} 100,30" fill="url(#g1)"/><polyline points="${pts}" fill="none" stroke="${up?'#6fe3b2':'#ff7a66'}" stroke-width="1.6"/>`;
+ $('onbCoins').innerHTML=coins.slice(0,3).map(c=>`<div class="mini"><img src="${esc(c.logo)}" alt=""><b>${esc(c.s)}</b><span>${esc(fp(c.p))}<small class="${c.ch>=0?'up':'down'}">${esc(pct(c.ch))}</small></span></div>`).join('');
+};
+render();
+let live=false,dirty=false;
+const setP=(c,p,ch)=>{if(!(p>0))return;c.fl=p>c.p?'fu':p<c.p?'fd':'';if(p!==c.p){c.sp.push(c.sp[c.sp.length-1]*(p/c.p));c.sp.length>40&&c.sp.shift()}c.p=p;if(isFinite(ch))c.ch=ch;dirty=true};
+const load=async()=>{try{const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+coins.map(c=>c.id).join(',')+'&vs_currencies=usd&include_24hr_change=true');if(!r.ok)return;const d=await r.json();coins.forEach(c=>{const x=d[c.id];if(x&&typeof x.usd==='number'&&!(live&&c.bn))setP(c,x.usd,+x.usd_24h_change)})}catch(e){}};
+load();setInterval(load,60000);
+const bnc=coins.filter(c=>c.bn);
+const ws_on=()=>{let ws;try{ws=new WebSocket('wss://data-stream.binance.vision/stream?streams='+bnc.map(c=>c.bn+'@ticker').join('/'))}catch(e){return}
+ ws.onmessage=ev=>{try{const m=JSON.parse(ev.data).data;const c=bnc.find(x=>x.bn===String(m.s).toLowerCase());if(!c)return;live=true;setP(c,+m.c,+m.P)}catch(e){}};
+ ws.onclose=()=>{live=false;setTimeout(ws_on,5000)};ws.onerror=()=>{try{ws.close()}catch(e){}}};
+ws_on();
+const poll=async()=>{if(live)return;try{const r=await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(bnc.map(c=>c.bn.toUpperCase()))));if(!r.ok)return;(await r.json()).forEach(m=>{const c=bnc.find(x=>x.bn===String(m.symbol).toLowerCase());if(c)setP(c,+m.lastPrice,+m.priceChangePercent)})}catch(e){}};
+poll();setInterval(poll,5000);
+setInterval(()=>{if(dirty){dirty=false;render();coins.forEach(c=>c.fl='')}},1000);
+
+
+/* ---------- All coins: every coin trading on Binance against USDT (all listed on TradingView) ---------- */
+const NAMES={BTC:'Bitcoin',ETH:'Ethereum',BNB:'BNB',SOL:'Solana',XRP:'XRP',DOGE:'Dogecoin',ADA:'Cardano',TRX:'TRON',LINK:'Chainlink',AVAX:'Avalanche',TON:'Toncoin',SHIB:'Shiba Inu',DOT:'Polkadot',BCH:'Bitcoin Cash',LTC:'Litecoin',NEAR:'NEAR Protocol',UNI:'Uniswap',APT:'Aptos',ICP:'Internet Computer',PEPE:'Pepe',ETC:'Ethereum Classic',SUI:'Sui',HBAR:'Hedera',XLM:'Stellar',FIL:'Filecoin',ATOM:'Cosmos',ARB:'Arbitrum',OP:'Optimism',INJ:'Injective',RENDER:'Render',IMX:'Immutable',VET:'VeChain',GRT:'The Graph',MKR:'Maker',AAVE:'Aave',ALGO:'Algorand',SEI:'Sei',TIA:'Celestia',STX:'Stacks',FET:'Artificial Superintelligence',RUNE:'THORChain',LDO:'Lido DAO',FLOKI:'Floki',BONK:'Bonk',WIF:'dogwifhat',JUP:'Jupiter',PYTH:'Pyth Network',THETA:'Theta Network',SAND:'The Sandbox',MANA:'Decentraland',AXS:'Axie Infinity',EGLD:'MultiversX',FLOW:'Flow',EOS:'EOS',XTZ:'Tezos',NEO:'Neo',KAVA:'Kava',ZEC:'Zcash',IOTA:'IOTA',CHZ:'Chiliz',CRV:'Curve DAO',SNX:'Synthetix',COMP:'Compound',DASH:'Dash',ENJ:'Enjin Coin',BAT:'Basic Attention',ZIL:'Zilliqa',ONE:'Harmony',ENS:'ENS',CELO:'Celo',CAKE:'PancakeSwap',QTUM:'Qtum',RVN:'Ravencoin',YFI:'yearn.finance',ANKR:'Ankr',ZRX:'0x Protocol',SUSHI:'SushiSwap',GALA:'Gala',APE:'ApeCoin',GMX:'GMX',DYDX:'dYdX',WLD:'Worldcoin',ENA:'Ethena',ONDO:'Ondo',TAO:'Bittensor',TRUMP:'Official Trump',PENGU:'Pudgy Penguins',PNUT:'Peanut the Squirrel',BOME:'BOOK OF MEME',NOT:'Notcoin',W:'Wormhole',STRK:'Starknet',ZK:'ZKsync',ETHFI:'ether.fi',PENDLE:'Pendle',JTO:'Jito',ORDI:'ORDI',BLUR:'Blur',MINA:'Mina',QNT:'Quant',KAS:'Kaspa',HYPE:'Hyperliquid',VIRTUAL:'Virtuals Protocol',POL:'Polygon',S:'Sonic',BERA:'Berachain',TURBO:'Turbo',ARKM:'Arkham',AR:'Arweave',ROSE:'Oasis',KSM:'Kusama',ICX:'ICON',ONT:'Ontology',IOTX:'IoTeX',HOT:'Holo',SC:'Siacoin',DGB:'DigiByte',ZEN:'Horizen',LRC:'Loopring',ONG:'Ontology Gas',WOO:'WOO',CFX:'Conflux',AGLD:'Adventure Gold',MASK:'Mask Network','1INCH':'1inch',CKB:'Nervos',JASMY:'JasmyCoin',LPT:'Livepeer',GLM:'Golem',SSV:'SSV Network',RSR:'Reserve Rights',AUDIO:'Audius',COTI:'COTI',NEIRO:'Neiro',PAXG:'PAX Gold',TUSD:'TrueUSD',USDC:'USD Coin',FDUSD:'First Digital USD',XAI:'Xai',MEME:'Memecoin',PEOPLE:'ConstitutionDAO',ID:'SPACE ID',CYBER:'Cyber',ACE:'Fusionist',DOGS:'DOGS',HMSTR:'Hamster Kombat',CATI:'Catizen',EIGEN:'EigenLayer',MOVE:'Movement',ME:'Magic Eden',USUAL:'Usual',BIO:'BIO Protocol',ACT:'Act I',KAITO:'Kaito',LAYER:'Solayer',RAY:'Raydium',ATA:'Automata',TWT:'Trust Wallet',SFP:'SafePal',XVS:'Venus',ALPACA:'Alpaca',BAKE:'BakeryToken',BURGER:'BurgerCities',FTT:'FTX Token',LUNC:'Terra Classic',LUNA:'Terra',USTC:'TerraClassicUSD',XEC:'eCash',XMR:'Monero',ZRO:'LayerZero',IO:'io.net',BB:'BounceBit',REZ:'Renzo',OM:'MANTRA',AEVO:'Aevo',PORTAL:'Portal',ALT:'AltLayer',MANTA:'Manta',DYM:'Dymension',AXL:'Axelar',SAGA:'Saga',OMNI:'Omni',TNSR:'Tensor',ARK:'Ark',ASTR:'Astar',GMT:'STEPN',MAGIC:'Magic',HIGH:'Highstreet',RDNT:'Radiant',SXP:'Solar',STORJ:'Storj',BAND:'Band Protocol',KNC:'Kyber Network',UMA:'UMA',SKL:'SKALE',CVC:'Civic',NMR:'Numeraire',OXT:'Orchid',CTSI:'Cartesi',API3:'API3',TRB:'Tellor',DIA:'DIA',ACH:'Alchemy Pay',C98:'Coin98',FIDA:'Bonfida',POND:'Marlin',DENT:'Dent',WIN:'WINkLink',BTT:'BitTorrent',JST:'JUST',SUN:'Sun',NFP:'NFPrompt',AI:'Sleepless AI',VANRY:'Vanar Chain',PIXEL:'Pixels',PHB:'Phoenix',EDU:'Open Campus',HOOK:'Hooked',LISTA:'Lista DAO',SLF:'Self Chain',SCR:'Scroll',COW:'CoW Protocol',CETUS:'Cetus',DEGO:'Dego',VELODROME:'Velodrome',THE:'Thena',SANTOS:'Santos FC',PSG:'Paris Saint-Germain',CITY:'Manchester City',BAR:'FC Barcelona',JUV:'Juventus',ATM:'Atletico Madrid',ACM:'AC Milan',LAZIO:'Lazio',PORTO:'FC Porto',ALPINE:'Alpine F1'};
+const STABLE=new Set(['USDC','FDUSD','TUSD','USDP','DAI','BUSD','AEUR','EUR','EURI','USDE','USD1','XUSD','BFUSD','PYUSD','RLUSD','USDS','UST','PAX','SUSD','GBP','AUD','BRL','TRY']);
+const ALL={list:[],sort:'vol',q:'',loaded:false,bySym:{},limit:100};
+const fvol=m=>!m?'':m>=1e9?'$'+(m/1e9).toFixed(2)+'B':m>=1e6?'$'+(m/1e6).toFixed(1)+'M':'$'+(m/1e3).toFixed(0)+'K';
+const fpa=p=>p>=1000?'$'+p.toLocaleString('en-US',{maximumFractionDigits:0}):p>=1?'$'+p.toFixed(2):p>=0.01?'$'+p.toFixed(4):'$'+p.toPrecision(3);
+const renderAll=()=>{
+ if(!ALL.loaded)return;
+ let a=ALL.list.slice();const q=ALL.q.trim().toLowerCase();
+ if(q)a=a.filter(c=>c.n.toLowerCase().includes(q)||c.s.toLowerCase().includes(q));
+ if(ALL.sort==='up')a.sort((x,y)=>y.ch-x.ch);else if(ALL.sort==='down')a.sort((x,y)=>x.ch-y.ch);else if(ALL.sort==='az')a.sort((x,y)=>x.s.localeCompare(y.s));else a.sort((x,y)=>y.v-x.v);
+ const tot=a.length;a=a.slice(0,ALL.limit);
+ $('allList').innerHTML=tot?a.map(c=>{const up=c.ch>=0;return `<a class="row" href="${esc(tvUrl(c))}" target="_blank" rel="noopener" data-c="${esc(c.s)}"><img src="${esc(tvLogo(c.s))}" alt="" loading="lazy"><span class="nm"><b>${esc(c.n)}</b><small>${esc(c.s)}/USDT<em>Vol ${esc(fvol(c.v))}</em></small></span><span class="pr"><span class="${c.fl||''}">${esc(fpa(c.p))}</span><small class="${up?'up':'down'}">${esc(pct(c.ch))}</small></span></a>`}).join(''):'<div class="row muted" style="justify-content:center;padding:28px">No coin found</div>';
+ $('more').hidden=tot<=ALL.limit;$('more').textContent='Show more ('+(tot-ALL.limit)+' left)';
+ $('allNote').textContent=ALL.list.length+' coins listed on TradingView · Prices in USD · 24h change';
+ a.forEach(c=>c.fl='');
+};
+const loadAll=async()=>{
+ try{
+  const r=await fetch('https://data-api.binance.vision/api/v3/ticker/24hr');
+  if(!r.ok)throw 0;const d=await r.json();if(!Array.isArray(d)||!d.length)throw 0;
+  const old=ALL.bySym;ALL.bySym={};
+  ALL.list=d.filter(m=>m&&/USDT$/.test(m.symbol)&&+m.lastPrice>0&&+m.count>0&&+m.quoteVolume>0).map(m=>{const s=m.symbol.slice(0,-4);return {s,m}}).filter(x=>x.s&&!STABLE.has(x.s)).map(({s,m})=>{
+   const o=old[m.symbol];const c={s,n:NAMES[s]||s,p:o&&o.live?o.p:+m.lastPrice,ch:o&&o.live?o.ch:+m.priceChangePercent,v:+m.quoteVolume,live:o&&o.live};ALL.bySym[m.symbol]=c;return c});
+  ALL.loaded=true;renderAll();
+ }catch(e){if(!ALL.loaded)$('allList').innerHTML='<div class="row muted" style="justify-content:center;padding:28px;text-align:center">Couldn\'t load the market. Retrying…</div>';setTimeout(loadAll,15000)}
+};
+/* live updates for every coin, every second */
+let allDirty=false;
+const allWs=()=>{let ws;try{ws=new WebSocket('wss://data-stream.binance.vision/ws/!miniTicker@arr')}catch(e){return}
+ ws.onmessage=ev=>{try{const arr=JSON.parse(ev.data);for(const m of arr){const c=ALL.bySym[m.s];if(!c)continue;const p=+m.c,o=+m.o;if(!(p>0))continue;c.fl=p>c.p?'fu':p<c.p?'fd':'';c.p=p;if(o>0)c.ch=(p-o)/o*100;if(+m.q>0)c.v=+m.q;c.live=true;allDirty=true}}catch(e){}};
+ ws.onclose=()=>setTimeout(allWs,5000);ws.onerror=()=>{try{ws.close()}catch(e){}}};
+let allStarted=false;
+const startAll=()=>{if(allStarted)return;allStarted=true;loadAll();setInterval(loadAll,300000);allWs();setInterval(()=>{if(allDirty&&!$('pAll').hidden){allDirty=false;renderAll()}},2000)};
+const mTab=all=>{$('tWatch').classList.toggle('on',!all);$('tAll').classList.toggle('on',all);$('pWatch').hidden=all;$('pAll').hidden=!all;
+ $('mktSub').textContent=all?'Every coin listed on TradingView from Binance, live. Tap a coin to open its chart.':'Live prices for the coins I watch. Tap a coin to open its chart.';if(all){startAll();renderAll()}};
+$('tWatch').addEventListener('click',()=>mTab(false));$('tAll').addEventListener('click',()=>mTab(true));
+$('more').addEventListener('click',()=>{ALL.limit+=100;renderAll()});
+/* if a coin logo fails to load, show its first letter instead */
+$('allList').addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||im.dataset.f)return;im.dataset.f=1;const t=((im.closest('.row')||{}).dataset||{}).c||'?';im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#242b2e"/><text x="18" y="23" text-anchor="middle" font-family="Arial" font-weight="700" font-size="14" fill="#9be8cf">'+t[0].replace(/[<&]/g,'')+'</text></svg>')},true);
+$('q').addEventListener('input',e=>{ALL.q=e.target.value;ALL.limit=100;renderAll()});
+$('sorts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ALL.sort=b.dataset.k;ALL.limit=100;[...$('sorts').children].forEach(x=>x.classList.toggle('on',x===b));renderAll();$('main').scrollTop=0});
+
+/* ---------- TradingView chart inside the app ---------- */
+let tvReady=null;
+const tvLoad=()=>tvReady||(tvReady=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://s3.tradingview.com/tv.js';sc.onload=ok;sc.onerror=()=>{tvReady=null;no()};document.head.appendChild(sc)}));
+const openChart=async c=>{
+ const up=c.ch>=0;
+ $('chLogo').src=c.logo||tvLogo(c.s);$('chName').textContent=c.n;$('chSym').textContent=tvSym(c);
+ $('chPrice').textContent=fpa(c.p);$('chChg').textContent=pct(c.ch);$('chChg').className=up?'up':'down';
+ $('chOpen').href=tvUrl(c);$('chart').hidden=false;$('tvBox').innerHTML='<div class="muted" style="padding:40px;text-align:center">Loading chart…</div>';
+ try{await tvLoad();$('tvBox').innerHTML='<div id="tvw" style="height:100%"></div>';
+  new TradingView.widget({container_id:'tvw',autosize:true,symbol:tvSym(c),interval:'60',timezone:'Etc/UTC',theme:'dark',style:'1',locale:'en',toolbar_bg:'#131719',backgroundColor:'#0b0d0e',hide_side_toolbar:true,allow_symbol_change:false,save_image:false,enable_publishing:false,withdateranges:true});
+ }catch(e){$('tvBox').innerHTML='<div class="muted" style="padding:40px;text-align:center">Chart could not load. Tap "Open in TradingView".</div>'}
+};
+const findCoin=s=>coins.find(c=>c.s===s)||ALL.list.find(c=>c.s===s);
+document.addEventListener('click',e=>{const a=e.target.closest('a.row[data-c]');if(!a)return;const c=findCoin(a.dataset.c);if(!c)return;e.preventDefault();openChart(c)});
+$('chClose').addEventListener('click',()=>{$('chart').hidden=true;$('tvBox').innerHTML=''});
+
+/* ---------- Trading volume (same rules as the website) ---------- */
+const REC={
+ '2026-12-01':7657274,
+ '2026-12-08':8563455,
+ '2026-12-15':7479587,
+ '2026-12-22':9403744
+};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const md=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const usd=v=>'$'+Math.round(v).toLocaleString('en-US');
+const cmp=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+(v/1e3).toFixed(0)+'K';
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mWeeks=(y,m)=>{const n=new Date(y,m+1,0).getDate(),o=[];for(let d=1;d<=n;d+=7)o.push({s:new Date(y,m,d),e:new Date(y,m,Math.min(d+6,n)),i:o.length+1,len:Math.min(7,n-d+1)});return o};
+const weekOf=d=>mWeeks(d.getFullYear(),d.getMonth()).find(w=>d>=w.s&&d<=addD(w.e,1)-1)||mWeeks(d.getFullYear(),d.getMonth()).slice(-1)[0];
+const recVals=Object.values(REC);
+const basePace=recVals.length?recVals.reduce((a,b)=>a+b,0)/recVals.length/7:44.5e6/30.4;
+const dayRate=d=>{const w=weekOf(d),r=REC[ymd(w.s)];return r?r/w.len:basePace};
+const wCalc=(w,t)=>{let v=0;for(let k=0;k<w.len;k++){const d=addD(w.s,k),f=Math.min(1,Math.max(0,(t-d)/864e5));v+=f*dayRate(d)}return v};
+const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const shown=w=>today0()>=w.e;
+const wVal=(w,t)=>{const r=REC[ymd(w.s)];return shown(w)&&r?r:wCalc(w,t)};
+const rng=w=>w.s.getDate()===w.e.getDate()?md(w.s):md(w.s)+'–'+w.e.getDate();
+const drawWeeks=()=>{
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth(),cur=mWeeks(y,m),prev=mWeeks(m?y:y-1,m?m-1:11);
+ const full=[...prev,...cur].filter(w=>w.len===7&&shown(w)),L=full[full.length-1],P=full[full.length-2];
+ const Lv=wVal(L,now);
+ $('sWeek').textContent=usd(Lv);$('bVol').textContent=cmp(Lv);
+ $('sWeekD').textContent='Week '+L.i+' of '+L.s.toLocaleDateString('en-US',{month:'long'})+' · '+rng(L)+', '+L.e.getFullYear();
+ if(P){const pv=wVal(P,now),c=(Lv-pv)/pv*100,t=(c>=0?'▲ +':'▼ ')+Math.abs(c).toFixed(1)+'%';
+  $('sChg').textContent=t+' from the week before';$('sChg').className=c>=0?'up':'down';
+  $('bVolC').textContent=t;$('bVolC').className='sm '+(c>=0?'up':'down')}
+ $('sChartT').textContent=now.toLocaleDateString('en-US',{month:'long',year:'numeric'})+' by week';
+ const t0=today0(),vals=cur.map(w=>wVal(w,now)),mx=Math.max(...cur.map(w=>REC[ymd(w.s)]||basePace*w.len),...vals);
+ const ch=$('sChart');ch.style.gridTemplateColumns='repeat('+cur.length+',minmax(0,1fr))';
+ ch.innerHTML=cur.map((w,i)=>{const st=shown(w)?'':(t0>=w.s?' prog':' empty'),v=vals[i];
+  return `<div class="vb${st}"><span class="bv">${st===' empty'?'&nbsp;':esc(cmp(v))}</span><span class="bb" style="height:${st===' empty'?30:Math.max(4,v/mx*78).toFixed(1)}%"></span><span class="bd"><b>Wk ${w.i}</b>${esc(rng(w))}</span></div>`}).join('');
+};
+drawWeeks();setInterval(drawWeeks,60000);
+let lastD=0,lastM=0,lastKey='';
+const tick=()=>{
+ const n=new Date(),y=n.getFullYear(),m=n.getMonth(),ms=new Date(y,m,1),me=new Date(y,m+1,1),ds=new Date(y,m,n.getDate()),key=ymd(ds);
+ if(key!==lastKey){lastKey=key;lastD=0;lastM=0;$('sMonN').textContent=n.toLocaleDateString('en-US',{month:'long'})}
+ const r=dayRate(ds),j=()=>Math.random()*r/864e5*1500;
+ let mon=0;for(const w of mWeeks(y,m))mon+=wCalc(w,n);
+ lastD=Math.max(lastD,r*(n-ds)/864e5+j());lastM=Math.max(lastM,mon+j());
+ $('sDay').textContent=usd(lastD);$('sMon').textContent=usd(lastM);
+ $('sMBar').style.width=((n-ms)/(me-ms)*100).toFixed(2)+'%';$('sDBar').style.width=((n-ds)/864e5*100).toFixed(2)+'%';
+};
+tick();setInterval(tick,1000);
+
+/* ---------- Partners ---------- */
+const PARTNERS=[['binance','binance','Binance'],['bybit','Bybit_Official','Bybit'],['bitget','bitget','Bitget'],['mexc','MEXC','MEXC'],['bingx','BingXOfficial','BingX'],['coinex','coinexcom','CoinEx'],['kcex','KCEX_Official','KCEX'],['txflow','TxFlow_L1','TxFlow'],['cftrader','CFTradercom','CFTrader'],['zigchain','ZIGFinance','ZIG'],['flowstate','flowstatecharts','Flowstate']];
+$('pGrid').innerHTML=PARTNERS.map(p=>`<a href="https://x.com/${p[1]}" target="_blank" rel="noopener" aria-label="${p[2]} on X"><img src="partners/${p[0]}.jpg" alt="${p[2]}" loading="lazy"></a>`).join('');
+
+/* ---------- Accounts, plans and payments ---------- */
+const AUTH={user:null,prof:null,pays:[],fb:null,mode:'up',after:null};
+const ADM={pays:[],users:[],chk:{}};
+const inApp=/JackApp|; wv\)/.test(navigator.userAgent);
+const DAY=864e5,PERIOD=30*DAY;
+const fd=ms=>ms?new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+const num=v=>+String(v).replace(/[^0-9.]/g,'');
+const crown='<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
+const isAdmin=()=>!!(AUTH.user&&ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(String(AUTH.user.email||'').toLowerCase()));
+/* 'free' | 'premium' | 'vip' | 'expired' */
+const planOf=pr=>{pr=pr===undefined?AUTH.prof:pr;if(!pr||!pr.plan||pr.plan==='free')return 'free';if(pr.until&&pr.until<Date.now())return 'expired';return pr.plan};
+const planById=id=>PLANS.find(p=>p.id===id);
+const priceOf=p=>p.id==='premium'&&AUTH.prof&&AUTH.prof.paidBefore&&p.renew?p.renew:p.price;
+const pendingPay=()=>AUTH.pays.filter(x=>x.status==='pending').sort((a,b)=>b.created-a.created)[0];
+const lastPay=()=>AUTH.pays.slice().sort((a,b)=>b.created-a.created)[0];
+const avHtml=(nm,ph)=>ph?`<img src="${esc(ph)}" alt="">`:nm?esc(nm[0].toUpperCase()):'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
+const badge=pl=>pl==='vip'?`<span class="badge vip">${crown}VIP</span>`:pl==='premium'?'<span class="badge premium">Premium</span>':'';
+
+/* ----- data layer: Firebase when FIREBASE_CONFIG is set, otherwise this phone only ----- */
+const LS={
+ get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+ set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const local={
+ load(){const u=LS.get('jack_user',null);AUTH.user=u;const profs=LS.get('jack_profiles',{});AUTH.prof=u?(profs[u.uid]||null):null;
+  const all=LS.get('jack_pays',[]);AUTH.pays=u?all.filter(p=>p.uid===u.uid):[];ADM.pays=all.slice().sort((a,b)=>b.created-a.created);ADM.users=Object.entries(profs).map(([uid,p])=>({uid,...p}));refresh()},
+ profs(){return LS.get('jack_profiles',{})},
+ saveProf(uid,p){const a=this.profs();a[uid]={...(a[uid]||{}),...p};LS.set('jack_profiles',a)}
+};
+const DB={
+ async signUp(name,mail,pass){
+  const f=await fb();
+  if(!f){const all=local.profs();if(Object.values(all).some(p=>p.email===mail))throw {code:'auth/email-already-in-use'};
+   const uid='u'+Date.now().toString(36);local.saveProf(uid,{name,email:mail,plan:'free',until:null,paidBefore:false,created:Date.now()});LS.set('jack_user',{uid,displayName:name,email:mail});local.load();return}
+  const c=await f.M.createUserWithEmailAndPassword(f.auth,mail,pass);
+  await f.M.updateProfile(c.user,{displayName:name});
+  try{await f.M.sendEmailVerification(c.user)}catch(e){}
+  await ensureProfile(c.user,name);
+ },
+ async signIn(mail,pass){
+  const f=await fb();
+  if(!f){const all=local.profs(),hit=Object.entries(all).find(([,p])=>p.email===mail);if(!hit)throw {code:'auth/user-not-found'};LS.set('jack_user',{uid:hit[0],displayName:hit[1].name,email:mail});local.load();return}
+  await f.M.signInWithEmailAndPassword(f.auth,mail,pass);
+ },
+ async signOut(){const f=AUTH.fb;if(f)await f.M.signOut(f.auth);else{try{localStorage.removeItem('jack_user')}catch(e){}local.load()}},
+ async addPay(p){
+  const f=await fb();
+  if(!f){const all=LS.get('jack_pays',[]);all.push({id:'p'+Date.now().toString(36),...p});LS.set('jack_pays',all);local.load();return}
+  await f.F.addDoc(f.F.collection(f.db,'payments'),p);
+ },
+ async approve(pay){
+  const u=ADM.users.find(x=>x.uid===pay.uid)||{},base=u.plan===pay.plan&&u.until>Date.now()?u.until:Date.now(),until=base+PERIOD;
+  const f=await fb();
+  if(!f){local.saveProf(pay.uid,{plan:pay.plan,until,paidBefore:true});const all=LS.get('jack_pays',[]).map(x=>x.id===pay.id?{...x,status:'approved',decided:Date.now()}:x);LS.set('jack_pays',all);local.load();return}
+  await f.F.updateDoc(f.F.doc(f.db,'users',pay.uid),{plan:pay.plan,until,paidBefore:true});
+  await f.F.updateDoc(f.F.doc(f.db,'payments',pay.id),{status:'approved',decided:Date.now()});
+  loadUsers();
+ },
+ async reject(pay){
+  const f=await fb();
+  if(!f){const all=LS.get('jack_pays',[]).map(x=>x.id===pay.id?{...x,status:'rejected',decided:Date.now()}:x);LS.set('jack_pays',all);local.load();return}
+  await f.F.updateDoc(f.F.doc(f.db,'payments',pay.id),{status:'rejected',decided:Date.now()});
+ },
+ async setPlan(uid,plan){
+  const v=plan==='free'?{plan:'free',until:null}:{plan,until:Date.now()+PERIOD,paidBefore:true};
+  const f=await fb();
+  if(!f){local.saveProf(uid,v);local.load();return}
+  await f.F.updateDoc(f.F.doc(f.db,'users',uid),v);loadUsers();
+ }
+};
+const ensureProfile=async(u,name)=>{
+ const f=AUTH.fb;if(!f||!u)return;
+ const ref=f.F.doc(f.db,'users',u.uid),snap=await f.F.getDoc(ref);
+ if(!snap.exists())await f.F.setDoc(ref,{name:name||u.displayName||'',email:u.email||'',plan:'free',until:null,paidBefore:false,created:Date.now()});
+ else if(name&&!snap.data().name)await f.F.updateDoc(ref,{name});
+};
+const fb=async()=>{
+ if(!FIREBASE_CONFIG)return null;if(AUTH.fb)return AUTH.fb;
+ const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
+ const [A,M,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+ const app=A.initializeApp(FIREBASE_CONFIG),auth=M.getAuth(app),db=F.getFirestore(app);
+ AUTH.fb={auth,M,F,db};let un=[];
+ M.onAuthStateChanged(auth,async u=>{
+  un.forEach(x=>x());un=[];AUTH.user=u?{uid:u.uid,displayName:u.displayName,email:u.email,photoURL:u.photoURL||''}:null;AUTH.prof=null;AUTH.pays=[];ADM.pays=[];refresh();
+  if(!u)return;
+  try{await ensureProfile(u)}catch(e){}
+  un.push(F.onSnapshot(F.doc(db,'users',u.uid),s=>{AUTH.prof=s.exists()?s.data():null;refresh()},()=>{}));
+  un.push(F.onSnapshot(F.query(F.collection(db,'payments'),F.where('uid','==',u.uid)),s=>{AUTH.pays=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{}));
+  if(isAdmin()){
+   un.push(F.onSnapshot(F.query(F.collection(db,'payments'),F.orderBy('created','desc'),F.limit(300)),s=>{ADM.pays=s.docs.map(d=>({id:d.id,...d.data()}));renderAdmin()},()=>{}));
+   loadUsers();
+  }
+ });
+ return AUTH.fb;
+};
+const loadUsers=async()=>{const f=AUTH.fb;if(!f||!isAdmin())return;try{const s=await f.F.getDocs(f.F.collection(f.db,'users'));ADM.users=s.docs.map(d=>({uid:d.id,...d.data()}));renderAdmin()}catch(e){}};
+
+/* ----- check a USDT (BEP20) payment on the blockchain ----- */
+const USDT_BEP20='0x55d398326f99059ff775485246999027b3197955';
+const TRANSFER='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+const chainCheck=async(tx,amount)=>{
+ const to=String(PAYMENT.usdtBep20||'').toLowerCase();if(!/^0x[0-9a-f]{40}$/.test(to))return {s:'noaddr'};
+ for(const rpc of ['https://bsc-dataseed.bnbchain.org','https://bsc-dataseed.binance.org','https://bsc-dataseed1.defibit.io']){
+  try{
+   const r=await fetch(rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_getTransactionReceipt',params:[tx]})});
+   const j=await r.json();const rc=j&&j.result;
+   if(!rc)return {s:'notfound'};
+   if(rc.status!=='0x1')return {s:'failed'};
+   let got=0;
+   for(const l of rc.logs||[]){if(String(l.address).toLowerCase()===USDT_BEP20&&l.topics&&l.topics[0]===TRANSFER&&String(l.topics[2]||'').toLowerCase().endsWith(to.slice(2)))got+=Number(BigInt(l.data)/10n**14n)/1e4}
+   if(!got)return {s:'wrong'};
+   return {s:got+0.009>=amount?'ok':'low',got};
+  }catch(e){}
+ }
+ return {s:'error'};
+};
+const chkText=r=>!r?'Checking the blockchain…':{ok:`✓ ${r.got} USDT received on the blockchain`,low:`⚠ Only ${r.got} USDT received`,wrong:'✕ This transaction did not send USDT to your wallet',failed:'✕ This transaction failed on the blockchain',notfound:'… Transaction not found yet (it can take a minute)',noaddr:'Add your wallet address in the settings to check payments',error:'Could not reach the blockchain. Check it on BscScan.'}[r.s];
+const chkClass=r=>r&&r.s==='ok'?'up':r&&['wrong','failed','low'].includes(r.s)?'down':'muted';
+
+/* ----- what the user sees ----- */
+const refresh=()=>{
+ const u=AUTH.user,pr=AUTH.prof,pl=planOf(),nm=u?((pr&&pr.name)||u.displayName||(u.email||'').split('@')[0]):'',pend=pendingPay();
+ $('signBtn').hidden=!!u;$('uChip').hidden=true;const ph=(pr&&pr.photo)||(u&&u.photoURL)||'';$('meAv').className='av '+(pl==='vip'||pl==='premium'?pl:'');$('meAv').innerHTML=avHtml(nm,ph);
+ $('hName').textContent=u?'Welcome, '+nm:'Welcome, trader';$('hBadge').innerHTML=badge(pl);
+ $('profOut').hidden=!!u;$('profIn').hidden=!u;$('joinCta').hidden=!!u;
+ if(u){$('pInit').innerHTML=avHtml(nm,ph);$('pInit').className='uc '+(pl==='vip'?'vip':'')+(ph?' hasph':'');$('pName').textContent=nm;$('pMail').textContent=u.email||'';
+  $('pPlan').innerHTML=isAdmin()?'<span class="badge vip">Admin</span><span>You can see every post and payment</span>':pl==='vip'||pl==='premium'?`${badge(pl)}<span>Active until ${esc(fd(pr.until))}</span>`:pl==='expired'?`<span>Your plan ended on ${esc(fd(pr.until))}</span>`:pend?'<span class="badge pending">Payment under review</span>':'<span>Free plan</span>'}
+ $('adminLink').hidden=!isAdmin();
+ /* home banner */
+ const ban=$('vipBan');ban.className='vip';ban.removeAttribute('target');ban.href='#vip';
+ if(pl==='vip'){ban.classList.add('pr');$('banT').textContent="You're VIP";$('banS').textContent='Active until '+fd(pr.until)+'. Open your members group.';$('banB').textContent='Members group';ban.href=VIP_GROUP;ban.target='_blank'}
+ else if(pend){$('banT').textContent='Payment under review';$('banS').textContent='Your '+((planById(pend.plan)||{}).name||'')+' plan turns on once it is confirmed.';$('banB').textContent='View'}
+ else if(pl==='premium'){ban.classList.add('up');$('banT').textContent='Upgrade to VIP';$('banS').textContent='Add trading signals and exclusive VIP packages.';$('banB').textContent='Upgrade'}
+ else if(pl==='expired'){$('banT').textContent='Your plan has ended';$('banS').textContent='Renew to keep your membership.';$('banB').textContent='Renew'}
+ else{$('banT').textContent='Membership';$('banS').textContent='Premium and VIP: market updates, signals and more';$('banB').textContent='See plans'}
+ renderPlans();renderAdmin();watchPosts();renderFeed();
+ if(AUTH.after!==null&&u&&$('sheet').hidden){const i=AUTH.after;AUTH.after=null;setTimeout(()=>openPay(PLANS[i]),250)}
+};
+const renderPlans=()=>{
+ const pr=AUTH.prof,pl=planOf(),pend=pendingPay(),lp=lastPay();
+ let my='';
+ if(pend)my=`<div class="myplan"><span class="badge pending">Under review</span><div><b>${esc((planById(pend.plan)||{}).name||'')} · $${esc(pend.amount)}</b><small>Sent ${esc(fd(pend.created))}. Your plan turns on once the payment is confirmed.</small></div></div>`;
+ else if(pl==='vip'||pl==='premium')my=`<div class="myplan">${badge(pl)}<div><b>Your plan is active</b><small>Until ${esc(fd(pr.until))}</small></div><a class="btn pri" style="width:auto;min-height:40px;padding:0 14px;font-size:14px" href="${esc(VIP_GROUP)}" target="_blank" rel="noopener">Members group</a></div>`;
+ else if(pl==='expired')my=`<div class="myplan"><span class="badge pending">Ended</span><div><b>Your ${esc((planById(pr.plan)||{}).name||'')} plan ended</b><small>On ${esc(fd(pr.until))}. Renew below to keep access.</small></div></div>`;
+ else if(lp&&lp.status==='rejected')my=`<div class="myplan"><span class="badge pending">Not confirmed</span><div><b>We couldn't confirm your last payment</b><small>Please check the transaction ID or message Jack.</small></div></div>`;
+ $('myPlan').innerHTML=my;
+ $('plans').innerHTML=PLANS.map((p,i)=>{
+  const cur=(pl===p.id),soon=pr&&pr.until&&pr.until-Date.now()<5*DAY;
+  let lbl='Subscribe',dis=false,cls=p.best?'pri':'ghost';
+  if(pend){lbl=pend.plan===p.id?'Payment under review':'Subscribe';dis=true}
+  else if(cur){lbl=soon?'Renew for 30 days':'Your plan ✓';dis=!soon}
+  else if(pl==='vip'&&p.id==='premium'){lbl='Included in VIP';dis=true}
+  else if(pl==='premium'&&p.id==='vip'){lbl='Upgrade to VIP';cls='pri'}
+  else if(pl==='expired'&&pr.plan===p.id)lbl='Renew';
+  const price=priceOf(p),renewing=price!==p.price;
+  return `<div class="plan${p.best?' best':''}${cur?' cur':''}">${p.best?`<span class="tag">${esc(p.tag||'Most popular')}</span>`:''}<h3>${esc(p.name)}</h3><div class="price">${!renewing&&p.old?`<s>${esc(p.old)}</s> `:''}${esc(price)} <small>${esc(renewing?'/ month':p.per)}</small></div>${!renewing&&p.note?`<div class="pnote">${esc(p.note)}</div>`:''}<ul>${p.feat.filter(f=>!(renewing&&/first month/i.test(f))).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><button class="btn ${cls}" data-plan="${i}"${dis?' disabled':''}>${esc(lbl)}</button></div>`}).join('');
+};
+$('plans').addEventListener('click',e=>{
+ const b=e.target.closest('[data-plan]');if(!b||b.disabled)return;
+ const i=+b.dataset.plan;
+ if(!AUTH.user){AUTH.after=i;toast('Create a free account first');openSheet('up');return}
+ openPay(PLANS[i]);
+});
+
+/* ----- checkout ----- */
+let PAY={plan:null,m:'usdt'};
+const qrDraw=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){$('qr').innerHTML=''}};
+const setM=m=>{PAY.m=m;document.querySelectorAll('#pay .seg3 button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ document.querySelectorAll('#pay [data-pane]').forEach(x=>x.hidden=x.dataset.pane!==m);
+ const id=PAY.plan.id,cl=PAYMENT.cardLink[id],kl=PAYMENT.cryptoLink[id];
+ $('cardBtn').hidden=!cl;$('cardSoon').hidden=!!cl;if(cl)$('cardBtn').href=cl;
+ $('cryptoBtn').hidden=!kl;$('cryptoSoon').hidden=!!kl;if(kl)$('cryptoBtn').href=kl;
+ const ok=m==='usdt'?!!PAYMENT.usdtBep20:m==='card'?!!cl:!!kl;$('payF').hidden=!ok;
+ $('payRefL').textContent=m==='usdt'?'Transaction hash (TxID)':m==='card'?'Order number or receipt email':'Payment ID or transaction hash';
+ $('payRef').placeholder=m==='usdt'?'0x…':m==='card'?'e.g. #12345 or you@email.com':'Payment ID';
+ $('payErr').textContent=''};
+const openPay=p=>{
+ PAY.plan=p;const price=priceOf(p),amt=num(price);PAY.amount=amt;
+ $('payPlan').textContent=p.name+' plan';$('payPer').textContent=price!==p.price?'Renewal · 30 days':(p.per.replace('/ ','')+' · 30 days');
+ $('payOld').textContent=price===p.price&&p.old?p.old:'';$('payAmt').textContent=price;$('usdtAmt').textContent=amt+' USDT';
+ const a=PAYMENT.usdtBep20;$('addr').textContent=a||'Wallet address not added yet';$('copyAddr').hidden=!a;$('qr').hidden=!a;if(a)qrDraw(a);
+ $('payRef').value='';$('payForm').hidden=false;$('payDone').hidden=true;setM('usdt');$('pay').hidden=false;
+};
+document.querySelectorAll('#pay .seg3 button').forEach(b=>b.addEventListener('click',()=>setM(b.dataset.m)));
+$('copyAddr').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(PAYMENT.usdtBep20);toast('Address copied')}catch(e){toast('Press and hold the address to copy it')}});
+$('pay').addEventListener('click',e=>{if(e.target===$('pay'))$('pay').hidden=true});
+$('payClose').addEventListener('click',()=>{$('pay').hidden=true;location.hash='#vip';memTab('plans')});
+$('payF').addEventListener('submit',async e=>{
+ e.preventDefault();const ref=$('payRef').value.trim(),er=$('payErr');er.className='err';
+ if(PAY.m==='usdt'&&!/^0x[0-9a-fA-F]{64}$/.test(ref)){er.textContent='Paste the full transaction hash. It starts with 0x and has 66 characters.';return}
+ if(ref.length<4){er.textContent='Please enter your payment reference.';return}
+ if(AUTH.pays.some(x=>String(x.ref).toLowerCase()===ref.toLowerCase())){er.textContent='This transaction was already sent.';return}
+ const u=AUTH.user,pr=AUTH.prof||{};
+ $('payGo').disabled=true;$('payGo').textContent='Sending…';
+ try{
+  await DB.addPay({uid:u.uid,email:u.email||'',name:pr.name||u.displayName||'',plan:PAY.plan.id,amount:PAY.amount,method:PAY.m,ref,status:'pending',created:Date.now()});
+  $('payForm').hidden=true;$('payDone').hidden=false;$('payDoneS').textContent='Your plan turns on as soon as the payment is confirmed. This usually takes a few hours.';
+  if(!FIREBASE_CONFIG){ /* accounts not online yet: send the payment details to Jack on Telegram */
+   const msg=`Hi Jack, I paid for the ${PAY.plan.name} plan ($${PAY.amount}).\nMethod: ${{usdt:'USDT BEP20',card:'Card',crypto:'Crypto'}[PAY.m]}\nRef: ${ref}\nName: ${pr.name||u.displayName||''}\nEmail: ${u.email||''}`;
+   $('payDoneS').textContent='Telegram opens with your payment details. Tap Send so Jack can confirm it.';
+   const url=CONTACT_TG+'?text='+encodeURIComponent(msg);if(inApp)location.href=url;else{const w=window.open(url,'_blank');if(!w)location.href=url}
+  }
+  if(PAY.m==='usdt'){const r=await chainCheck(ref,PAY.amount);if(r.s==='ok')$('payDoneS').textContent='We can see '+r.got+' USDT on the blockchain. Your plan turns on as soon as Jack confirms it.';else if(r.s==='wrong'||r.s==='low'||r.s==='failed')$('payDoneS').textContent=chkText(r).replace(/^[^A-Za-z]+/,'')+'. Please check it, or message Jack.'}
+ }catch(err){er.textContent='Could not send. Check your internet and try again.'}
+ $('payGo').disabled=false;$('payGo').textContent="I've paid";
+});
+
+/* ----- admin ----- */
+let adTab='pay';
+const renderAdmin=()=>{
+ if(!isAdmin())return;
+ const pend=ADM.pays.filter(p=>p.status==='pending'),hist=ADM.pays.filter(p=>p.status!=='pending').slice(0,30);
+ $('adminCount').textContent=pend.length?pend.length+' pending ›':'›';
+ const dup=p=>ADM.pays.some(x=>x.id!==p.id&&String(x.ref).toLowerCase()===String(p.ref).toLowerCase()&&x.status!=='rejected');
+ const card=(p,act)=>{const pl=planById(p.plan)||{},isU=p.method==='usdt',r=ADM.chk[p.ref];
+  return `<div class="adc"><div class="t"><div><b>${esc(p.name||'(no name)')}</b><small>${esc(p.email)}</small></div><div style="text-align:right"><b>$${esc(p.amount)}</b><small>${esc(pl.name||p.plan)} · ${esc({usdt:'USDT BEP20',card:'Card',crypto:'Crypto'}[p.method]||p.method)}</small></div></div>
+  <div class="ref">${isU?`<a href="https://bscscan.com/tx/${esc(p.ref)}" target="_blank" rel="noopener">${esc(p.ref)}</a>`:esc(p.ref)}<small style="margin-top:4px">${esc(fd(p.created))}${p.status!=='pending'?' · '+esc(p.status):''}</small></div>
+  ${isU&&act?`<div class="chk ${chkClass(r)}">${esc(chkText(r))}</div>`:''}${dup(p)?'<div class="chk down">⚠ This transaction ID was used in another payment</div>':''}
+  ${act?`<div class="acts"><button class="btn red" data-rej="${esc(p.id)}">Reject</button><button class="btn pri" data-ok="${esc(p.id)}">Approve</button></div>`:''}</div>`};
+ $('adPays').innerHTML=(pend.length?pend.map(p=>card(p,true)).join(''):'<div class="empty">No payments waiting. New ones appear here automatically.</div>')+(hist.length?'<div class="sect"><h3>History</h3></div>'+hist.map(p=>card(p,false)).join(''):'');
+ pend.filter(p=>p.method==='usdt'&&!ADM.chk[p.ref]).forEach(p=>{ADM.chk[p.ref]={s:'loading'};chainCheck(p.ref,num(p.amount)).then(r=>{ADM.chk[p.ref]=r;renderAdmin()})});
+ const q=($('mq').value||'').trim().toLowerCase();
+ const us=ADM.users.filter(u=>!q||String(u.name||'').toLowerCase().includes(q)||String(u.email||'').toLowerCase().includes(q)).sort((a,b)=>(b.created||0)-(a.created||0));
+ $('memList').innerHTML=us.length?us.map(u=>{const pl=planOf(u);return `<div class="adc"><div class="t"><div><b>${esc(u.name||'(no name)')}</b><small>${esc(u.email)}</small></div><div style="text-align:right">${badge(pl)||`<span class="badge pending">${pl==='expired'?'Ended':'Free'}</span>`}${u.until?`<small style="margin-top:5px">${pl==='expired'?'Ended':'Until'} ${esc(fd(u.until))}</small>`:''}</div></div>
+  <div class="acts3"><button class="btn ghost" data-set="free" data-u="${esc(u.uid)}">Free</button><button class="btn ghost" data-set="premium" data-u="${esc(u.uid)}">Premium</button><button class="btn gold" data-set="vip" data-u="${esc(u.uid)}">VIP</button></div></div>`}).join(''):'<div class="empty">No members yet.</div>';
+};
+const adSet=t=>{adTab=t;$('adPay').classList.toggle('on',t==='pay');$('adMem').classList.toggle('on',t==='mem');$('adPays').hidden=t!=='pay';$('adMems').hidden=t!=='mem';if(t==='mem')loadUsers()};
+$('adPay').addEventListener('click',()=>adSet('pay'));$('adMem').addEventListener('click',()=>adSet('mem'));
+$('mq').addEventListener('input',renderAdmin);
+$('adPays').addEventListener('click',async e=>{
+ const ok=e.target.closest('[data-ok]'),rej=e.target.closest('[data-rej]');if(!ok&&!rej)return;
+ const p=ADM.pays.find(x=>x.id===(ok||rej).dataset[ok?'ok':'rej']);if(!p)return;
+ if(ok&&!confirm(`Approve ${p.name||p.email} for the ${(planById(p.plan)||{}).name||p.plan} plan (30 days)?`))return;
+ if(rej&&!confirm('Reject this payment?'))return;
+ (ok||rej).disabled=true;
+ try{if(ok){await DB.approve(p);toast('Approved. Their plan is now active.')}else{await DB.reject(p);toast('Payment rejected')}}catch(err){toast('Could not save. Try again.');(ok||rej).disabled=false}
+});
+$('memList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-set]');if(!b)return;const u=ADM.users.find(x=>x.uid===b.dataset.u);if(!u)return;
+ if(!confirm(`Set ${u.name||u.email} to ${b.dataset.set}${b.dataset.set==='free'?'':' for 30 days'}?`))return;
+ try{await DB.setPlan(u.uid,b.dataset.set);toast('Saved')}catch(err){toast('Could not save. Try again.')}
+});
+
+/* ----- members feed: market updates (Premium + VIP) and signals (VIP) ----- */
+const FEED={posts:[],key:'',un:null,f:'all',tab:null};
+const tiersFor=()=>{if(isAdmin())return 'all';const pl=planOf();return pl==='vip'?['premium','vip']:pl==='premium'?['premium']:null};
+const watchPosts=()=>{
+ const t=tiersFor(),key=(AUTH.user?AUTH.user.uid:'')+JSON.stringify(t);if(key===FEED.key)return;FEED.key=key;
+ if(FEED.un){FEED.un();FEED.un=null}FEED.posts=[];
+ if(!t){renderFeed();return}
+ const f=AUTH.fb;
+ if(!f){FEED.posts=LS.get('jack_posts',[]).filter(p=>t==='all'||t.includes(p.tier));renderFeed();return}
+ const q=t==='all'?f.F.query(f.F.collection(f.db,'posts'),f.F.orderBy('created','desc'),f.F.limit(200)):f.F.query(f.F.collection(f.db,'posts'),f.F.where('tier','in',t));
+ FEED.un=f.F.onSnapshot(q,s=>{FEED.posts=s.docs.map(d=>({id:d.id,...d.data()}));renderFeed()},()=>{});
+};
+const PDB={
+ async add(p){const f=AUTH.fb;if(!f){const a=LS.get('jack_posts',[]);a.push({id:'n'+Date.now().toString(36),...p});LS.set('jack_posts',a);FEED.key='';watchPosts();return}
+  await f.F.addDoc(f.F.collection(f.db,'posts'),p)},
+ async upd(id,v){const f=AUTH.fb;if(!f){LS.set('jack_posts',LS.get('jack_posts',[]).map(x=>x.id===id?{...x,...v}:x));FEED.key='';watchPosts();return}
+  await f.F.updateDoc(f.F.doc(f.db,'posts',id),v)},
+ async del(id){const f=AUTH.fb;if(!f){LS.set('jack_posts',LS.get('jack_posts',[]).filter(x=>x.id!==id));FEED.key='';watchPosts();return}
+  await f.F.deleteDoc(f.F.doc(f.db,'posts',id))}
+};
+const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':m<10080?Math.round(m/1440)+'d ago':fd(ms)};
+const ST={active:['Active','muted'],tp1:['TP1 hit ✓','up'],tp2:['TP2 hit ✓','up'],tp3:['TP3 hit ✓','up'],sl:['Stop loss hit','down'],closed:['Closed','muted']};
+const sigText=p=>`${p.side==='short'?'🔴':'🟢'} ${String(p.pair).toUpperCase()} ${p.side==='short'?'SHORT':'LONG'}${p.lev?' · '+p.lev+'x':''}\nEntry: ${p.entry}\n${(p.tps||[]).filter(Boolean).map((t,i)=>`TP${i+1}: ${t}`).join('\n')}\nStop loss: ${p.sl}${p.body?'\n\n'+p.body:''}`;
+const postText=p=>p.type==='signal'?sigText(p):`📊 ${p.title||'Market update'}\n\n${p.body}`;
+const lockCard=(t,s,b)=>`<div class="lock"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e7c46a" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><b>${t}</b><small>${s}</small>${b?`<button class="btn gold" data-goplans>${b}</button>`:''}</div>`;
+const renderFeed=()=>{
+ const adm=isAdmin(),pl=planOf(),t=tiersFor();
+ $('newPost').hidden=!adm;
+ [...$('feedF').children].forEach(b=>b.classList.toggle('on',b.dataset.f===FEED.f));
+ if(!t){$('feed').innerHTML=lockCard(AUTH.user?'Members only':'Sign in to see the feed','Market updates are for Premium and VIP members. Signals are for VIP members.','See plans')+'<div class="ghostpost"></div><div class="ghostpost"></div>';updDot();return}
+ let a=FEED.posts.slice().sort((x,y)=>(y.pinned?1:0)-(x.pinned?1:0)||y.created-x.created);
+ if(FEED.f!=='all')a=a.filter(p=>p.type===FEED.f);
+ let h='';
+ if(FEED.f==='signal'&&!adm&&pl!=='vip')h=lockCard('Signals are for VIP members','Upgrade to VIP to get every trading signal with entry, targets and stop loss.','Upgrade to VIP');
+ else if(!a.length)h=`<div class="empty">${adm?'No posts yet. Tap “New post” to share your first update.':'No posts yet. New updates appear here as soon as they are posted.'}</div>`;
+ h+=a.map(p=>{
+  const admin=adm?`<div class="pact"><button data-share="${esc(p.id)}">Share to Telegram</button>${p.type==='signal'?`<select data-st="${esc(p.id)}">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${(p.status||'active')===k?' selected':''}>${v[0]}</option>`).join('')}</select>`:''}<button data-del="${esc(p.id)}" class="pdel">Delete</button></div>`:'';
+  if(p.type==='signal'){const s=ST[p.status||'active']||ST.active,sh=p.side==='short';
+   return `<article class="post sig"><div class="ph"><span class="ptag vipt">${crown}Signal</span><small>${esc(ago(p.created))}</small></div>
+   <div class="sigh"><b>${esc(String(p.pair).toUpperCase())}</b><span class="side ${sh?'short':'long'}">${sh?'SHORT':'LONG'}${p.lev?' · '+esc(p.lev)+'x':''}</span><span class="pst ${s[1]}">${s[0]}</span></div>
+   <div class="sgrid"><div class="en"><small>Entry</small><b>${esc(p.entry)}</b></div>${(p.tps||[]).map((v,i)=>v?`<div><small>TP${i+1}</small><b class="up">${esc(v)}</b></div>`:'').join('')}<div><small>Stop loss</small><b class="down">${esc(p.sl)}</b></div></div>
+   ${p.body?`<p class="pb">${esc(p.body)}</p>`:''}${admin}</article>`}
+  return `<article class="post"><div class="ph"><span class="ptag">Market update</span><small>${esc(ago(p.created))}</small></div>${p.title?`<h3>${esc(p.title)}</h3>`:''}<p class="pb">${esc(p.body)}</p>${admin}</article>`}).join('');
+ if(a.length||h)h+='<p class="note" style="text-align:center">Not financial advice. Always manage your risk.</p>';
+ $('feed').innerHTML=h;updDot();
+};
+/* new-post dot on the Membership tab */
+const updDot=()=>{const seen=+(store.get('jack_seen')||0),n=FEED.posts.filter(p=>p.created>seen).length,on=(location.hash||'').slice(1)==='vip'&&FEED.tab==='feed';
+ if(on&&FEED.posts.length)store.set('jack_seen',String(Math.max(...FEED.posts.map(p=>p.created))));
+ document.querySelector('#tabs a[data-t=vip]').classList.toggle('dot',!on&&n>0&&!isAdmin())};
+const memTab=t=>{FEED.tab=t;$('msFeed').classList.toggle('on',t==='feed');$('msPlans').classList.toggle('on',t==='plans');$('feedPane').hidden=t!=='feed';$('plansPane').hidden=t!=='plans';updDot()};
+$('msFeed').addEventListener('click',()=>memTab('feed'));$('msPlans').addEventListener('click',()=>memTab('plans'));
+$('feedF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FEED.f=b.dataset.f;renderFeed()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-goplans]')){if(!AUTH.user){openSheet('up');return}memTab('plans');$('main').scrollTop=0}});
+addEventListener('hashchange',()=>{if(location.hash==='#vip'&&FEED.tab===null)memTab(tiersFor()?'feed':'plans');updDot()});
+$('feed').addEventListener('click',async e=>{
+ const sh=e.target.closest('[data-share]'),dl=e.target.closest('[data-del]');
+ if(sh){const p=FEED.posts.find(x=>x.id===sh.dataset.share);if(!p)return;const txt=postText(p);
+  try{await navigator.clipboard.writeText(txt)}catch(err){}
+  const url='https://t.me/share/url?url='+encodeURIComponent(location.origin+location.pathname)+'&text='+encodeURIComponent(txt);
+  if(inApp)location.href=url;else{const w=window.open(url,'_blank');if(!w)location.href=url}toast('Pick your Telegram channel to post it')}
+ if(dl&&confirm('Delete this post for everyone?')){try{await PDB.del(dl.dataset.del);toast('Deleted')}catch(err){toast('Could not delete')}}
+});
+$('feed').addEventListener('change',async e=>{const s=e.target.closest('[data-st]');if(!s)return;try{await PDB.upd(s.dataset.st,{status:s.value});toast('Signal updated')}catch(err){toast('Could not save')}});
+
+/* ----- composer (admin) ----- */
+let PT='update';
+const setPT=t=>{PT=t;document.querySelectorAll('#post .seg button').forEach(b=>b.classList.toggle('on',b.dataset.pt===t));$('fUpd').hidden=t!=='update';$('fSig').hidden=t!=='signal';
+ $('postAud').innerHTML=t==='signal'?'Visible to <b class="gold">VIP</b> members':'Visible to <b>Premium</b> and <b class="gold">VIP</b> members';$('postErr').textContent=''};
+$('newPost').addEventListener('click',()=>{$('postF').reset();setPT('update');$('post').hidden=false});
+document.querySelectorAll('#post .seg button').forEach(b=>b.addEventListener('click',()=>setPT(b.dataset.pt)));
+document.querySelectorAll('#post .lsb').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#post .lsb').forEach(x=>x.classList.toggle('on',x===b))}));
+$('post').addEventListener('click',e=>{if(e.target===$('post'))$('post').hidden=true});
+$('postF').addEventListener('submit',async e=>{
+ e.preventDefault();const v=id=>$(id).value.trim(),er=$('postErr');er.textContent='';
+ let p;
+ if(PT==='update'){if(!v('pBody')){er.textContent='Write your update first.';return}p={type:'update',tier:'premium',title:v('pTitle'),body:v('pBody')}}
+ else{const side=document.querySelector('#post .lsb.on').dataset.side;
+  if(!v('sPair')||!v('sEntry')||!v('sTp1')||!v('sSl')){er.textContent='Fill in pair, entry, TP1 and stop loss.';return}
+  p={type:'signal',tier:'vip',pair:v('sPair'),side,entry:v('sEntry'),tps:[v('sTp1'),v('sTp2'),v('sTp3')],sl:v('sSl'),lev:v('sLev').replace(/x$/i,''),body:v('sNote'),status:'active'}}
+ p.created=Date.now();p.author=(AUTH.user&&AUTH.user.email)||'';
+ const share=$('pShare').checked;
+ $('postGo').disabled=true;$('postGo').textContent='Posting…';
+ try{await PDB.add(p);$('post').hidden=true;toast('Posted');FEED.f='all';memTab('feed');renderFeed();
+  if(share){const txt=postText(p);const url='https://t.me/share/url?url='+encodeURIComponent(location.origin+location.pathname)+'&text='+encodeURIComponent(txt);if(inApp)location.href=url;else{const w=window.open(url,'_blank');if(!w)location.href=url}}
+ }catch(err){er.textContent='Could not post. Check your internet and try again.'}
+ $('postGo').disabled=false;$('postGo').textContent='Post';
+});
+$('vipBan').addEventListener('click',()=>{if(!$('vipBan').target)setTimeout(()=>memTab('plans'),0)});
+document.querySelector('#tabs a[data-t=vip]').addEventListener('click',()=>{if(FEED.tab===null)setTimeout(()=>memTab(tiersFor()?'feed':'plans'),0)});
+
+/* ----- sign in / create account ----- */
+const setMode=m=>{AUTH.mode=m;const up=m==='up';
+ $('segUp').classList.toggle('on',up);$('segIn').classList.toggle('on',!up);$('nameF').hidden=!up;$('forgot').hidden=up;
+ $('shT').textContent=up?'Create your account':'Welcome back';$('shS').textContent=up?'Free. Takes less than a minute.':'Sign in to your Jack account.';
+ $('aGo').textContent=up?'Create account':'Sign in';$('aPass').autocomplete=up?'new-password':'current-password';$('aErr').textContent='';$('aErr').className='err'};
+const openSheet=m=>{setMode(m);$('sheet').hidden=false;$('gWrap').hidden=inApp};
+const closeSheet=()=>{$('sheet').hidden=true;refresh()};
+$('signBtn').addEventListener('click',()=>openSheet('in'));
+$('uChip').addEventListener('click',()=>location.hash='#profile');
+$('meAv').addEventListener('click',()=>{if(AUTH.user)location.hash='#profile';else openSheet('in')});
+/* profile photo: resized on the phone to a small square before saving */
+$('photoIn').addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!AUTH.user)return;
+ try{
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)});
+  const S=160,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(img.width,img.height);
+  x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);const url=c.toDataURL('image/jpeg',.82);
+  const fbx=AUTH.fb;
+  if(fbx)await fbx.F.updateDoc(fbx.F.doc(fbx.db,'users',AUTH.user.uid),{photo:url});else{local.saveProf(AUTH.user.uid,{photo:url});local.load()}
+  toast('Photo updated');
+ }catch(err){toast('Could not use this photo. Try another one.')}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(b)openSheet(b.dataset.auth)});
+$('segUp').addEventListener('click',()=>setMode('up'));$('segIn').addEventListener('click',()=>setMode('in'));
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')){AUTH.after=null;closeSheet()}});
+$('eye').addEventListener('click',()=>{const p=$('aPass'),s=p.type==='password';p.type=s?'text':'password';$('eye').textContent=s?'Hide':'Show'});
+const fbErr=c=>({'auth/email-already-in-use':'This email already has an account. Try Sign in.','auth/invalid-email':'Please enter a valid email.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-credential':'Email or password is wrong.','auth/wrong-password':'Email or password is wrong.','auth/user-not-found':'No account with this email. Try Create account.','auth/too-many-requests':'Too many tries. Please wait a minute.','auth/network-request-failed':'No internet connection.','auth/popup-closed-by-user':'Google sign-in was closed.'}[c]||'Something went wrong. Please try again.');
+$('authF').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const up=AUTH.mode==='up',name=$('aName').value.trim(),mail=$('aMail').value.trim().toLowerCase(),pass=$('aPass').value,er=$('aErr');
+ er.className='err';
+ if(up&&!name){er.textContent='Please enter your name.';$('aName').focus();return}
+ if(!/^\S+@\S+\.\S+$/.test(mail)){er.textContent='Please enter a valid email.';$('aMail').focus();return}
+ if(pass.length<6){er.textContent='Password must be at least 6 characters.';$('aPass').focus();return}
+ $('aGo').disabled=true;$('aGo').textContent='Please wait…';
+ try{if(up){await DB.signUp(name,mail,pass);closeSheet();toast('Welcome, '+name+'!')}else{await DB.signIn(mail,pass);closeSheet();toast('Welcome back!')}}
+ catch(err){er.textContent=fbErr(err&&err.code)}
+ $('aGo').disabled=false;$('aGo').textContent=up?'Create account':'Sign in';
+});
+$('forgot').addEventListener('click',async e=>{
+ e.preventDefault();const mail=$('aMail').value.trim(),er=$('aErr');
+ if(!/^\S+@\S+\.\S+$/.test(mail)){er.className='err';er.textContent='Type your email above first.';return}
+ try{const f=await fb();if(f)await f.M.sendPasswordResetEmail(f.auth,mail);er.className='err ok';er.textContent='If this email has an account, a reset link is on its way.'}catch(err){er.className='err';er.textContent=fbErr(err&&err.code)}
+});
+$('gBtn').addEventListener('click',async()=>{
+ const er=$('aErr');
+ try{const f=await fb();if(!f){er.className='err';er.textContent='Google sign-in opens soon. Use email for now.';return}
+  const c=await f.M.signInWithPopup(f.auth,new f.M.GoogleAuthProvider());await ensureProfile(c.user,c.user.displayName);closeSheet();toast('Signed in')}catch(err){er.className='err';er.textContent=fbErr(err&&err.code)}
+});
+$('signOut').addEventListener('click',async()=>{await DB.signOut();toast('Signed out');location.hash='#home'});
+
+if(FIREBASE_CONFIG)fb().catch(()=>{});else local.load();
+setInterval(refresh,60000);
+
+/* service worker for offline use */
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>

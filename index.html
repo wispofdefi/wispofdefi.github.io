@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jack | Crypto Trader</title>
 <link rel="icon" href="jack.jpg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0d0e">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jack Insights">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -156,6 +163,14 @@ textarea{min-height:120px;resize:vertical}
 footer{background:var(--bg)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;align-items:center}
 footer p{margin:0;color:var(--mute);font-size:14px}
+.inst{min-height:42px;padding:0 16px}
+.ios{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:grid;place-items:end center;padding:16px}
+.ios[hidden]{display:none}
+.iosc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;max-width:420px;width:100%}
+.iosc b{font:700 20px "Space Grotesk",sans-serif}
+.iosc ol{padding-left:20px;margin:12px 0 18px;color:#c9d3d0}
+.iosc li{margin-bottom:8px}
+@media (max-width:600px){.inst{padding:0 14px}.navcta{display:none!important}}
 .fico{display:flex;gap:12px}
 .fico a{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--line);transition:border-color .2s}
 .fico a:hover{border-color:var(--acc2)}
@@ -172,7 +187,8 @@ footer p{margin:0;color:var(--mute);font-size:14px}
     <div class="links">
       <a href="#watchlist">Watchlist</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#volume">Volume</a><a href="#work">Work with me</a><a href="#community">Community</a>
     </div>
-    <a class="btn pri" href="#work" style="min-height:42px;padding:0 18px">Partner with me</a>
+    <button class="btn ghost inst" id="instBtn" type="button" hidden>Install app</button>
+    <a class="btn pri navcta" href="#work" style="min-height:42px;padding:0 18px">Partner with me</a>
   </div>
 </nav>
 
@@ -322,6 +338,14 @@ footer p{margin:0;color:var(--mute);font-size:14px}
     <p>© <span id="yr"></span> Jack. Crypto Trader &amp; Creator.</p>
   </div>
 </footer>
+
+<div class="ios" id="iosTip" hidden role="dialog" aria-label="Install on iPhone">
+  <div class="iosc">
+    <b>Install Jack on your iPhone</b>
+    <ol><li>Tap the <strong>Share</strong> button at the bottom of Safari (the square with an arrow).</li><li>Scroll down and tap <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>.</li></ol>
+    <button class="btn pri" type="button" id="iosClose">Got it</button>
+  </div>
+</div>
 
 <script>
 {
@@ -474,6 +498,22 @@ const tick=()=>{
  lBar.style.width=((n-ms)/(me-ms)*100).toFixed(2)+'%';document.getElementById('lDBar').style.width=((n-ds)/864e5*100).toFixed(2)+'%';
 };
 tick();setInterval(tick,1000);
+
+/* Installable app */
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+const ib=document.getElementById('instBtn'),tip=document.getElementById('iosTip');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone)ib.hidden=false});
+if(isIOS&&!standalone)ib.hidden=false;
+ib.addEventListener('click',async()=>{
+ if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;ib.hidden=true}
+ else if(isIOS){tip.hidden=false}
+});
+document.getElementById('iosClose').addEventListener('click',()=>tip.hidden=true);
+tip.addEventListener('click',e=>{if(e.target===tip)tip.hidden=true});
+window.addEventListener('appinstalled',()=>{ib.hidden=true});
 document.getElementById('yr').textContent=new Date().getFullYear();
 }
 </script>
