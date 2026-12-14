@@ -531,7 +531,7 @@ nav.tabs a.dot{position:relative}nav.tabs a.dot:after{content:"";position:absolu
     <a class="lnk" href="#vip"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#e7c46a" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg></span><div><b>Membership plans</b><small>Premium and VIP</small></div><span class="muted">›</span></a>
     <a class="lnk" href="#admin" id="adminLink" hidden><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#e7c46a" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Admin</b><small>Approve payments and manage members</small></div><span class="muted" id="adminCount">›</span></a>
     <a class="lnk" href="index.html" id="webLink"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#9be8cf" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></span><div><b>Full website</b><small>About me, work with me and more</small></div><span class="muted">›</span></a>
-    <a class="lnk" href="https://t.me/wispofdefi_partnership" target="_blank" rel="noopener"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#9be8cf" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></span><div><b>Contact Jack</b><small>Questions, partnerships and membership</small></div><span class="muted">›</span></a>
+    <a class="lnk" href="https://t.me/wispofdefi_partnership" target="_blank" rel="noopener"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#9be8cf" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></span><div><b>Support</b><small>Help with your account, payments and membership</small></div><span class="muted">›</span></a>
    </div>
    <p class="note" style="text-align:center;margin-top:20px">Jack · Crypto Trader &amp; Creator · Not financial advice</p>
   </section>
@@ -609,7 +609,7 @@ nav.tabs a.dot{position:relative}nav.tabs a.dot:after{content:"";position:absolu
     <p class="err" id="payErr"></p>
     <button class="btn pri" id="payGo" type="submit">I've paid</button>
    </form>
-   <p class="terms">Questions? <a href="https://t.me/wispofdefi_partnership" target="_blank" rel="noopener" style="color:var(--acc)">Message Jack</a></p>
+   <p class="terms">Questions? <a href="https://t.me/wispofdefi_partnership" target="_blank" rel="noopener" style="color:var(--acc)">Contact Support</a></p>
   </div>
   <div id="payDone" hidden style="text-align:center;padding:10px 0 4px">
    <div class="okic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0b0d0e" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></div>
@@ -1007,7 +1007,7 @@ const renderPlans=()=>{
  if(pend)my=`<div class="myplan"><span class="badge pending">Under review</span><div><b>${esc((planById(pend.plan)||{}).name||'')} · $${esc(pend.amount)}</b><small>Sent ${esc(fd(pend.created))}. Your plan turns on once the payment is confirmed.</small></div></div>`;
  else if(pl==='vip'||pl==='premium')my=`<div class="myplan">${badge(pl)}<div><b>Your plan is active</b><small>Until ${esc(fd(pr.until))}</small></div><a class="btn pri" style="width:auto;min-height:40px;padding:0 14px;font-size:14px" href="${esc(VIP_GROUP)}" target="_blank" rel="noopener">Members group</a></div>`;
  else if(pl==='expired')my=`<div class="myplan"><span class="badge pending">Ended</span><div><b>Your ${esc((planById(pr.plan)||{}).name||'')} plan ended</b><small>On ${esc(fd(pr.until))}. Renew below to keep access.</small></div></div>`;
- else if(lp&&lp.status==='rejected')my=`<div class="myplan"><span class="badge pending">Not confirmed</span><div><b>We couldn't confirm your last payment</b><small>Please check the transaction ID or message Jack.</small></div></div>`;
+ else if(lp&&lp.status==='rejected')my=`<div class="myplan"><span class="badge pending">Not confirmed</span><div><b>We couldn't confirm your last payment</b><small>Please check the transaction ID or contact Support.</small></div></div>`;
  $('myPlan').innerHTML=my;
  $('plans').innerHTML=PLANS.map((p,i)=>{
   const cur=(pl===p.id),soon=pr&&pr.until&&pr.until-Date.now()<5*DAY;
@@ -1061,11 +1061,11 @@ $('payF').addEventListener('submit',async e=>{
   await DB.addPay({uid:u.uid,email:u.email||'',name:pr.name||u.displayName||'',plan:PAY.plan.id,amount:PAY.amount,method:PAY.m,ref,status:'pending',created:Date.now()});
   $('payForm').hidden=true;$('payDone').hidden=false;$('payDoneS').textContent='Your plan turns on as soon as the payment is confirmed. This usually takes a few hours.';
   if(!FIREBASE_CONFIG){ /* accounts not online yet: send the payment details to Jack on Telegram */
-   const msg=`Hi Jack, I paid for the ${PAY.plan.name} plan ($${PAY.amount}).\nMethod: ${{usdt:'USDT BEP20',card:'Card',crypto:'Crypto'}[PAY.m]}\nRef: ${ref}\nName: ${pr.name||u.displayName||''}\nEmail: ${u.email||''}`;
-   $('payDoneS').textContent='Telegram opens with your payment details. Tap Send so Jack can confirm it.';
+   const msg=`Hi Support, I paid for the ${PAY.plan.name} plan ($${PAY.amount}).\nMethod: ${{usdt:'USDT BEP20',card:'Card',crypto:'Crypto'}[PAY.m]}\nRef: ${ref}\nName: ${pr.name||u.displayName||''}\nEmail: ${u.email||''}`;
+   $('payDoneS').textContent='Telegram opens with your payment details. Tap Send so Support can confirm it.';
    const url=CONTACT_TG+'?text='+encodeURIComponent(msg);if(inApp)location.href=url;else{const w=window.open(url,'_blank');if(!w)location.href=url}
   }
-  if(PAY.m==='usdt'){const r=await chainCheck(ref,PAY.amount);if(r.s==='ok')$('payDoneS').textContent='We can see '+r.got+' USDT on the blockchain. Your plan turns on as soon as Jack confirms it.';else if(r.s==='wrong'||r.s==='low'||r.s==='failed')$('payDoneS').textContent=chkText(r).replace(/^[^A-Za-z]+/,'')+'. Please check it, or message Jack.'}
+  if(PAY.m==='usdt'){const r=await chainCheck(ref,PAY.amount);if(r.s==='ok')$('payDoneS').textContent='We can see '+r.got+' USDT on the blockchain. Your plan turns on as soon as it is confirmed.';else if(r.s==='wrong'||r.s==='low'||r.s==='failed')$('payDoneS').textContent=chkText(r).replace(/^[^A-Za-z]+/,'')+'. Please check it, or contact Support.'}
  }catch(err){er.textContent='Could not send. Check your internet and try again.'}
  $('payGo').disabled=false;$('payGo').textContent="I've paid";
 });
@@ -1200,7 +1200,7 @@ document.querySelector('#tabs a[data-t=vip]').addEventListener('click',()=>{if(F
 /* ----- sign in / create account ----- */
 const setMode=m=>{AUTH.mode=m;const up=m==='up';
  $('segUp').classList.toggle('on',up);$('segIn').classList.toggle('on',!up);$('nameF').hidden=!up;$('forgot').hidden=up;
- $('shT').textContent=up?'Create your account':'Welcome back';$('shS').textContent=up?'Free. Takes less than a minute.':'Sign in to your Jack account.';
+ $('shT').textContent=up?'Create your account':'Welcome back';$('shS').textContent=up?'Free. Takes less than a minute.':'Sign in to your Jack Insights account.';
  $('aGo').textContent=up?'Create account':'Sign in';$('aPass').autocomplete=up?'new-password':'current-password';$('aErr').textContent='';$('aErr').className='err'};
 const openSheet=m=>{setMode(m);$('sheet').hidden=false;$('gWrap').hidden=inApp};
 const closeSheet=()=>{$('sheet').hidden=true;refresh()};
