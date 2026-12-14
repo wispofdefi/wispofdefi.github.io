@@ -67,6 +67,9 @@ tr:last-child td{border-bottom:0}
 .coin:hover{color:var(--acc)}
 .coin small{color:var(--mute);font-weight:500}
 .up{color:var(--up);font-weight:600}.down{color:var(--down);font-weight:600}
+.fu{animation:fu .8s}.fd{animation:fd .8s}
+@keyframes fu{from{color:var(--up);background:rgba(111,227,178,.12)}}
+@keyframes fd{from{color:var(--down);background:rgba(255,122,102,.12)}}
 .spark{width:110px;height:32px;display:block;margin-left:auto}
 .status{font-size:13px;color:var(--mute);margin-top:12px}
 .two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
@@ -191,7 +194,7 @@ footer p{margin:0;color:var(--mute);font-size:14px}
         <tbody id="rows"></tbody>
       </table>
     </div>
-    <p class="status" id="status"></p>
+    <p class="status" id="status" hidden></p>
   </div>
 </section>
 
@@ -243,7 +246,7 @@ footer p{margin:0;color:var(--mute);font-size:14px}
     </div>
     <div class="vol">
       <div class="vstats">
-        <div><span class="vl">This week</span><b class="vbig" id="vNow"></b><span class="vs" id="vWeek"></span></div>
+        <div><span class="vl" id="vLabel">This week</span><b class="vbig" id="vNow"></b><span class="vs" id="vWeek"></span></div>
         <div class="vrow">
           <div><span class="vl">Change from last week</span><b class="vmid" id="vChg"></b></div>
           <div><span class="vl">Total tracked</span><b class="vmid" id="vTot"></b></div>
@@ -315,11 +318,11 @@ footer p{margin:0;color:var(--mute);font-size:14px}
 <script>
 {
 const coins=[
- {id:'bitcoin',cmc:'bitcoin',s:'BTC',n:'Bitcoin',c:'#f7931a',logo:'coins/btc.png',p:97250,ch:2.1,mc:1.93e12},
- {id:'ethereum',cmc:'ethereum',s:'ETH',n:'Ethereum',c:'#627eea',logo:'coins/eth.png',p:3620,ch:3.4,mc:4.36e11},
- {id:'solana',cmc:'solana',s:'SOL',n:'Solana',c:'#9945ff',logo:'coins/sol.png',p:228,ch:-1.8,mc:1.09e11},
- {id:'binancecoin',cmc:'bnb',s:'BNB',n:'BNB',c:'#d4a017',logo:'coins/bnb.png',p:705,ch:0.9,mc:1.02e11},
- {id:'ripple',cmc:'xrp',s:'XRP',n:'XRP',c:'#3a4651',logo:'coins/xrp.png',p:2.31,ch:-2.6,mc:1.32e11},
+ {id:'bitcoin',cmc:'bitcoin',bn:'btcusdt',s:'BTC',n:'Bitcoin',c:'#f7931a',logo:'coins/btc.png',p:97250,ch:2.1,mc:1.93e12},
+ {id:'ethereum',cmc:'ethereum',bn:'ethusdt',s:'ETH',n:'Ethereum',c:'#627eea',logo:'coins/eth.png',p:3620,ch:3.4,mc:4.36e11},
+ {id:'solana',cmc:'solana',bn:'solusdt',s:'SOL',n:'Solana',c:'#9945ff',logo:'coins/sol.png',p:228,ch:-1.8,mc:1.09e11},
+ {id:'binancecoin',cmc:'bnb',bn:'bnbusdt',s:'BNB',n:'BNB',c:'#d4a017',logo:'coins/bnb.png',p:705,ch:0.9,mc:1.02e11},
+ {id:'ripple',cmc:'xrp',bn:'xrpusdt',s:'XRP',n:'XRP',c:'#3a4651',logo:'coins/xrp.png',p:2.31,ch:-2.6,mc:1.32e11},
  {id:'tether-gold',cmc:'tether-gold',s:'XAUT',n:'Tether Gold',c:'#c9a227',logo:'coins/xaut.png',p:4210,ch:0.4,mc:1.4e9}
 ];
 let seed=42;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -330,21 +333,50 @@ coins.forEach(c=>{let v=100;c.sp=Array.from({length:24},()=>v+=(rnd()-.47)*4+(c.
 const spark=(a,up)=>{const mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;const pts=a.map((v,i)=>(i/(a.length-1)*110).toFixed(1)+','+(30-(v-mn)/r*28).toFixed(1)).join(' ');return `<svg class="spark" viewBox="0 0 110 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?'var(--up)':'var(--down)'}" stroke-width="2"/></svg>`};
 const badge=c=>c.logo?`<i><img src="${esc(c.logo)}" alt=""></i>`:`<i style="background:${c.c}">${esc(c.s.slice(0,3))}</i>`;
 const render=()=>{
- document.getElementById('rows').innerHTML=coins.map(c=>{const up=c.ch>=0;return `<tr><td><a class="coin" href="https://www.tradingview.com/symbols/${esc(c.s)}USD/" target="_blank" rel="noopener">${badge(c)}${esc(c.n)} <small>${esc(c.s)}</small></a></td><td>${esc(fp(c.p))}</td><td class="${up?'up':'down'}">${up?'+':''}${esc(c.ch.toFixed(2))}%</td><td class="hide-s">${esc(fm(c.mc))}</td><td class="hide-s">${spark(c.sp,up)}</td></tr>`}).join('');
+ document.getElementById('rows').innerHTML=coins.map(c=>{const up=c.ch>=0;return `<tr><td><a class="coin" href="https://www.tradingview.com/symbols/${esc(c.s)}USD/" target="_blank" rel="noopener">${badge(c)}${esc(c.n)} <small>${esc(c.s)}</small></a></td><td class="${c.fl||''}">${esc(fp(c.p))}</td><td class="${up?'up':'down'}">${up?'+':''}${esc(c.ch.toFixed(2))}%</td><td class="hide-s">${esc(fm(c.mc))}</td><td class="hide-s">${spark(c.sp,up)}</td></tr>`}).join('');
  const t=coins.map(c=>`<span>${esc(c.s)} ${esc(fp(c.p))} <b class="${c.ch>=0?'u':'d'}">${c.ch>=0?'▲':'▼'} ${esc(Math.abs(c.ch).toFixed(2))}%</b></span>`).join('');
  document.getElementById('tape').innerHTML=t+t;
 };
 render();
 const st=document.getElementById('status');
+let live=false,dirty=false,src='',cg='connecting',bn='connecting';
+const show=()=>{st.textContent=src?'Live prices from '+src+', updated '+new Date().toLocaleTimeString()+'.':(cg==='failed'&&bn==='failed'?'Live prices are unavailable right now. Retrying…':'Connecting to live prices…')};
+show();
+const setP=(c,p,ch)=>{if(!(p>0))return;c.fl=p>c.p?'fu':p<c.p?'fd':c.fl||'';c.p=p;if(isFinite(ch))c.ch=ch;dirty=true};
+/* CoinGecko: market cap, XAUT, and backup prices (every minute) */
 const load=async()=>{
  try{
   const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+coins.map(c=>c.id).join(',')+'&vs_currencies=usd&include_24hr_change=true&include_market_cap=true');
   if(!r.ok)throw 0;const d=await r.json();
-  coins.forEach(c=>{const x=d[c.id];if(x&&typeof x.usd==='number'){c.p=x.usd;c.ch=+x.usd_24h_change||0;c.mc=+x.usd_market_cap||c.mc}});
-  render();st.textContent='Live prices from CoinGecko, updated '+new Date().toLocaleTimeString()+'.';
- }catch(e){st.textContent=''}
+  coins.forEach(c=>{const x=d[c.id];if(!x||typeof x.usd!=='number')return;c.mc=+x.usd_market_cap||c.mc;if(!(live&&c.bn))setP(c,x.usd,+x.usd_24h_change)});
+  cg='ok';if(!src)src='CoinGecko';
+ }catch(e){cg='failed'}
+ show();
 };
 load();setInterval(load,60000);
+/* Binance real-time stream (every second), on its public market-data host */
+const bnc=coins.filter(c=>c.bn);
+const ws_on=()=>{
+ let ws;try{ws=new WebSocket('wss://data-stream.binance.vision/stream?streams='+bnc.map(c=>c.bn+'@ticker').join('/'))}catch(e){bn='failed';return}
+ const t=setTimeout(()=>{if(!live){bn='failed';show();try{ws.close()}catch(e){}}},8000);
+ ws.onmessage=ev=>{try{const m=JSON.parse(ev.data).data;const c=bnc.find(x=>x.bn===String(m.s).toLowerCase());if(!c)return;clearTimeout(t);live=true;bn='ok';src='Binance';setP(c,+m.c,+m.P)}catch(e){}};
+ ws.onclose=()=>{live=false;setTimeout(ws_on,5000)};
+ ws.onerror=()=>{try{ws.close()}catch(e){}};
+};
+ws_on();
+/* Backup: Binance REST every 5 seconds while the stream is not connected */
+const poll=async()=>{
+ if(live)return;
+ try{
+  const r=await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(bnc.map(c=>c.bn.toUpperCase()))));
+  if(!r.ok)throw 0;const d=await r.json();
+  d.forEach(m=>{const c=bnc.find(x=>x.bn===String(m.symbol).toLowerCase());if(c)setP(c,+m.lastPrice,+m.priceChangePercent)});
+  bn='ok';src='Binance';
+ }catch(e){if(!live)bn='failed'}
+ show();
+};
+poll();setInterval(poll,5000);
+setInterval(()=>{if(dirty){dirty=false;render();coins.forEach(c=>c.fl='');show()}},1000);
 
 const s=document.getElementById('candles');
 const draw=()=>{
@@ -377,24 +409,33 @@ document.getElementById('copy').addEventListener('click',async e=>{
  setTimeout(()=>e.target.textContent='Copy message',2500);
 });
 
-/* Weekly volume: add one line per week (week start date, volume in USD). */
-const vol=[
- {wk:'2026-11-30',v:8677789}
+/* Weekly volume: read from volume.txt (one line per week: start date, volume). Falls back to this list. */
+const VOL_FALLBACK=[
+ {wk:'2026-11-30',v:8677789},
+ {wk:'2026-12-07',v:7219234}
 ];
 const pd=x=>{const [y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d)};
 const md=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const usd=v=>'$'+Math.round(v).toLocaleString('en-US');
 const cmp=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+(v/1e3).toFixed(0)+'K';
-const L=vol[vol.length-1],P=vol[vol.length-2],ld=pd(L.wk),le=new Date(ld);le.setDate(le.getDate()+6);
-document.getElementById('vNow').textContent=usd(L.v);
-document.getElementById('vWeek').textContent='Week of '+md(ld)+' – '+md(le)+', '+le.getFullYear();
-const vc=document.getElementById('vChg');
-if(P){const c=(L.v-P.v)/P.v*100;vc.textContent=(c>=0?'▲ +':'▼ ')+c.toFixed(1)+'%';vc.className='vmid '+(c>=0?'up':'down')}else{vc.textContent='First week';}
-document.getElementById('vTot').textContent=cmp(vol.reduce((a,b)=>a+b.v,0));
-const shown=vol.slice(-8),mx=Math.max(...shown.map(x=>x.v)),slots=8;
-let bars=shown.map((x,i)=>`<div class="vbar${i===shown.length-1?' last':''}${i<shown.length-4?' hs':''}"><span class="bv">${esc(cmp(x.v))}</span><span class="bb" style="height:${Math.max(4,x.v/mx*78).toFixed(1)}%"></span><span class="bd">${esc(md(pd(x.wk)))}</span></div>`);
-for(let i=shown.length;i<slots;i++){const d=new Date(ld);d.setDate(d.getDate()+7*(i-shown.length+1));bars.push(`<div class="vbar empty${i>=4?' hs':''}"><span class="bv">&nbsp;</span><span class="bb" style="height:30%"></span><span class="bd">${esc(md(d))}</span></div>`)}
-document.getElementById('vChart').innerHTML=bars.join('');
+const renderVol=vol=>{
+ vol=vol.slice().sort((a,b)=>a.wk<b.wk?-1:1);
+ const L=vol[vol.length-1],P=vol[vol.length-2],ld=pd(L.wk),le=new Date(ld);le.setDate(le.getDate()+6);
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ document.getElementById('vLabel').textContent=(today>=ld&&today<=le)?'This week':'Latest week';
+ document.getElementById('vNow').textContent=usd(L.v);
+ document.getElementById('vWeek').textContent='Week of '+md(ld)+' – '+md(le)+', '+le.getFullYear();
+ const vc=document.getElementById('vChg');
+ if(P){const c=(L.v-P.v)/P.v*100;vc.textContent=(c>=0?'▲ +':'▼ ')+c.toFixed(1)+'%';vc.className='vmid '+(c>=0?'up':'down')}else{vc.textContent='First week';vc.className='vmid'}
+ document.getElementById('vTot').textContent=cmp(vol.reduce((a,b)=>a+b.v,0));
+ const shown=vol.slice(-8),mx=Math.max(...shown.map(x=>x.v)),slots=8;
+ let bars=shown.map((x,i)=>`<div class="vbar${i===shown.length-1?' last':''}${i<shown.length-4?' hs':''}"><span class="bv">${esc(cmp(x.v))}</span><span class="bb" style="height:${Math.max(4,x.v/mx*78).toFixed(1)}%"></span><span class="bd">${esc(md(pd(x.wk)))}</span></div>`);
+ for(let i=shown.length;i<slots;i++){const d=new Date(ld);d.setDate(d.getDate()+7*(i-shown.length+1));bars.push(`<div class="vbar empty${i>=4?' hs':''}"><span class="bv">&nbsp;</span><span class="bb" style="height:30%"></span><span class="bd">${esc(md(d))}</span></div>`)}
+ document.getElementById('vChart').innerHTML=bars.join('');
+};
+const parseVol=t=>t.split(/\r?\n/).map(l=>l.trim().match(/^(\d{4}-\d{2}-\d{2})\s*[,;:=\s]\s*\$?\s*([\d,\.]+)/)).filter(Boolean).map(m=>({wk:m[1],v:parseFloat(m[2].replace(/,/g,''))})).filter(x=>x.v>0);
+renderVol(VOL_FALLBACK);
+fetch('volume.txt?'+Date.now()).then(r=>r.ok?r.text():'').then(t=>{const v=parseVol(t);if(v.length)renderVol(v)}).catch(()=>{});
 
 /* Live estimate at the average monthly pace (44M–45M, varies by month). */
 const mTarget=(y,m)=>{let q=(y*12+m)*9301+49297;q=q%233280;return 44e6+q/233280*1e6};

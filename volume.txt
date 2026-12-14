@@ -1,0 +1,5 @@
+# Weekly trading volume
+# Add one line per week: the Monday the week starts, then the volume in USD.
+# Example: 2026-12-14, 9,450,000
+2026-11-30, 8,677,789
+2026-12-07, 7,219,234
