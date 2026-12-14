@@ -260,6 +260,7 @@ nav.tabs a.vipt.on{color:var(--gold)}
 .addr button{height:36px;padding:0 14px;border-radius:10px;background:var(--acc);color:#0b0d0e;font-weight:600;font-size:13px}
 .warn2{font-size:12.5px;color:#d9b3ab;margin:0 0 14px}
 .soon{font-size:13px;color:var(--mute);text-align:center;margin:12px 0}
+.cg{padding-left:20px;margin:0 0 8px;color:#cfd8d5;font-size:14px;line-height:1.5}.cg li{margin-bottom:10px}.cgA{display:block;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;font:12px ui-monospace,monospace;word-break:break-all;color:#fff}.btn.sm{min-height:36px;padding:0 14px;font-size:13px}
 #payF{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .okic{width:64px;height:64px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;margin:6px auto 14px}
 .adc{padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
@@ -595,9 +596,18 @@ nav.tabs a.dot{position:relative}nav.tabs a.dot:after{content:"";position:absolu
     <p class="warn2">Only send <b>USDT on BEP20</b>. Other coins or networks will be lost.</p>
    </div>
    <div data-pane="card" hidden>
-    <p class="step">Pay by Visa or Mastercard. The payment page opens in a new window.</p>
+    <p class="step" id="cardTop">Pay by Visa or Mastercard. The payment page opens in a new window.</p>
     <a class="btn pri" id="cardBtn" target="_blank" rel="noopener">Pay by card</a>
-    <p class="soon" id="cardSoon">Card payments are coming soon. Please use USDT for now.</p>
+    <div id="cardSoon">
+     <p class="step"><b>Pay with your card in 3 easy steps</b></p>
+     <ol class="cg">
+      <li>Open <b>Binance</b> or <b>Bybit</b> and tap <b>Buy Crypto</b> → <b>Card</b>. Buy <b id="cgAmt">35 USDT</b> plus about 1 USDT extra for the sending fee.</li>
+      <li>Tap <b>Withdraw</b> → <b>USDT</b>. Paste this address and choose the network <b>BNB Smart Chain (BEP20)</b>:
+       <span class="cgA" id="cgAddr"></span><button type="button" class="btn ghost sm" id="cgCopy">Copy address</button></li>
+      <li>After sending, copy the <b>TxID</b> (transaction hash) from your withdrawal history and paste it below.</li>
+     </ol>
+     <p class="soon">Only send USDT on BNB Smart Chain (BEP20). Other networks will be lost.</p>
+    </div>
    </div>
    <div data-pane="crypto" hidden>
     <p class="step">Pay with BTC, ETH, SOL, TRX and many more. The payment page opens in a new window.</p>
@@ -1033,7 +1043,9 @@ const qrDraw=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();$('qr').innerHT
 const setM=m=>{PAY.m=m;document.querySelectorAll('#pay .seg3 button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
  document.querySelectorAll('#pay [data-pane]').forEach(x=>x.hidden=x.dataset.pane!==m);
  const id=PAY.plan.id,cl=PAYMENT.cardLink[id],kl=PAYMENT.cryptoLink[id];
- $('cardBtn').hidden=!cl;$('cardSoon').hidden=!!cl;if(cl)$('cardBtn').href=cl;
+ $('cardBtn').hidden=!cl;$('cardTop').hidden=!cl;$('cardSoon').hidden=!!cl||!PAYMENT.usdtBep20;if(cl)$('cardBtn').href=cl;
+ $('cgAddr').textContent=PAYMENT.usdtBep20;$('cgAmt').textContent=PAY.amount+' USDT';
+ if(m==='card'&&!cl&&PAYMENT.usdtBep20){PAY.m='usdt';m='usdt'}
  $('cryptoBtn').hidden=!kl;$('cryptoSoon').hidden=!!kl;if(kl)$('cryptoBtn').href=kl;
  const ok=m==='usdt'?!!PAYMENT.usdtBep20:m==='card'?!!cl:!!kl;$('payF').hidden=!ok;
  $('payRefL').textContent=m==='usdt'?'Transaction hash (TxID)':m==='card'?'Order number or receipt email':'Payment ID or transaction hash';
@@ -1047,6 +1059,7 @@ const openPay=p=>{
  $('payRef').value='';$('payForm').hidden=false;$('payDone').hidden=true;setM('usdt');$('pay').hidden=false;
 };
 document.querySelectorAll('#pay .seg3 button').forEach(b=>b.addEventListener('click',()=>setM(b.dataset.m)));
+$('cgCopy').addEventListener('click',()=>$('copyAddr').click());
 $('copyAddr').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(PAYMENT.usdtBep20);toast('Address copied')}catch(e){toast('Press and hold the address to copy it')}});
 $('pay').addEventListener('click',e=>{if(e.target===$('pay'))$('pay').hidden=true});
 $('payClose').addEventListener('click',()=>{$('pay').hidden=true;location.hash='#vip';memTab('plans')});
