@@ -1,5 +1,5 @@
 /* Jack app: works offline and always loads the newest page when online. */
-const CACHE='jack-v8';
+const CACHE='jack-v9';
 const SHELL=['./','index.html','app.html','qr.js','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim()});

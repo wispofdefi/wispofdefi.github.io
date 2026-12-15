@@ -259,6 +259,7 @@ nav.tabs a.vipt.on{color:var(--gold)}
 .addr code{flex:1;font-size:12.5px;word-break:break-all;color:var(--ink)}
 .addr button{height:36px;padding:0 14px;border-radius:10px;background:var(--acc);color:#0b0d0e;font-weight:600;font-size:13px}
 .warn2{font-size:12.5px;color:#d9b3ab;margin:0 0 14px}
+.ver{border:1px solid #e7c46a;background:rgba(231,196,106,.08);border-radius:16px;padding:14px;margin-bottom:14px;font-size:14px;color:#cfd8d5}.ver b{display:block;color:#e7c46a;font-size:15px;margin-bottom:4px}.ver i{font-style:normal;color:#fff}.verB{display:flex;gap:8px;margin-top:10px}.verB .btn{flex:1}
 .soon{font-size:13px;color:var(--mute);text-align:center;margin:12px 0}
 .cg{padding-left:20px;margin:0 0 8px;color:#cfd8d5;font-size:14px;line-height:1.5}.cg li{margin-bottom:10px}.cgA{display:block;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;font:12px ui-monospace,monospace;word-break:break-all;color:#fff}.btn.sm{min-height:36px;padding:0 14px;font-size:13px}
 #payF{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
@@ -378,6 +379,8 @@ nav.tabs a.dot{position:relative}nav.tabs a.dot:after{content:"";position:absolu
  <main id="main">
   <!-- HOME -->
   <section class="scr" data-s="home">
+   <div class="ver" id="verBan" hidden><b>Please verify your email</b><span>We sent a link to <i id="verMail"></i>. Open it, then tap "I've verified". Check your Spam folder too.</span>
+    <div class="verB"><button type="button" class="btn ghost sm" id="verRe">Resend email</button><button type="button" class="btn pri sm" id="verOk">I've verified</button></div></div>
    <a class="vip" href="#vip" id="vipBan">
     <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e7c46a" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg></div>
     <div><b id="banT">Membership</b><small id="banS">Premium and VIP: market updates, signals and more</small></div>
@@ -681,12 +684,19 @@ const CONTACT_TG='https://t.me/wispofdefi_partnership'; /* your Telegram for que
 const VIP_GROUP='https://t.me/wispofdefi_partnership';     /* link members get after approval (your private VIP group invite) */
 /* Firebase (free accounts). Paste the config from your Firebase project here.
    While it is null, the sign-in screen shows but accounts are not saved. */
-const FIREBASE_CONFIG=null;
+const FIREBASE_CONFIG={apiKey:"AIzaSyByDAcz4qBo9abHE2rL1flime6UOxx5CKU",authDomain:"jack-insights.firebaseapp.com",projectId:"jack-insights",storageBucket:"jack-insights.firebasestorage.app",messagingSenderId:"79533623199",appId:"1:79533623199:web:6f59c9d720cf87e9fb1faa"};
 </script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const verInit=()=>{
+ $('verRe').addEventListener('click',async()=>{const f=AUTH.fb,cu=f&&f.auth.currentUser;if(!cu)return;
+  try{await f.M.sendEmailVerification(cu);toast('Email sent to '+cu.email)}catch(e){toast(e&&e.code==='auth/too-many-requests'?'Please wait a few minutes, then try again':'Could not send. Try again')}});
+ $('verOk').addEventListener('click',async()=>{const f=AUTH.fb,cu=f&&f.auth.currentUser;if(!cu)return;
+  try{await cu.reload();if(cu.emailVerified){await cu.getIdToken(true);AUTH.user.verified=true;refresh();toast('Email verified. Thank you!')}else toast('Not verified yet. Open the link in your email first')}catch(e){toast('Try again')}});
+};
+document.addEventListener('DOMContentLoaded',()=>{try{verInit()}catch(e){}});
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2800)};
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 
@@ -916,7 +926,8 @@ const DB={
  async signIn(mail,pass){
   const f=await fb();
   if(!f){const all=local.profs(),hit=Object.entries(all).find(([,p])=>p.email===mail);if(!hit)throw {code:'auth/user-not-found'};LS.set('jack_user',{uid:hit[0],displayName:hit[1].name,email:mail});local.load();return}
-  await f.M.signInWithEmailAndPassword(f.auth,mail,pass);
+  const c=await f.M.signInWithEmailAndPassword(f.auth,mail,pass);
+  if(!c.user.emailVerified){try{await f.M.sendEmailVerification(c.user);toast('We sent a verification link to '+mail)}catch(e){}}
  },
  async signOut(){const f=AUTH.fb;if(f)await f.M.signOut(f.auth);else{try{localStorage.removeItem('jack_user')}catch(e){}local.load()}},
  async addPay(p){
@@ -957,7 +968,7 @@ const fb=async()=>{
  const app=A.initializeApp(FIREBASE_CONFIG),auth=M.getAuth(app),db=F.getFirestore(app);
  AUTH.fb={auth,M,F,db};let un=[];
  M.onAuthStateChanged(auth,async u=>{
-  un.forEach(x=>x());un=[];AUTH.user=u?{uid:u.uid,displayName:u.displayName,email:u.email,photoURL:u.photoURL||''}:null;AUTH.prof=null;AUTH.pays=[];ADM.pays=[];refresh();
+  un.forEach(x=>x());un=[];AUTH.user=u?{uid:u.uid,displayName:u.displayName,email:u.email,photoURL:u.photoURL||'',verified:!!u.emailVerified}:null;AUTH.prof=null;AUTH.pays=[];ADM.pays=[];refresh();
   if(!u)return;
   try{await ensureProfile(u)}catch(e){}
   un.push(F.onSnapshot(F.doc(db,'users',u.uid),s=>{AUTH.prof=s.exists()?s.data():null;refresh()},()=>{}));
@@ -995,6 +1006,7 @@ const chkClass=r=>r&&r.s==='ok'?'up':r&&['wrong','failed','low'].includes(r.s)?'
 
 /* ----- what the user sees ----- */
 const refresh=()=>{
+ {const u=AUTH.user,show=!!(AUTH.fb&&u&&u.email&&!u.verified);$('verBan').hidden=!show;if(show)$('verMail').textContent=u.email}
  const u=AUTH.user,pr=AUTH.prof,pl=planOf(),nm=u?((pr&&pr.name)||u.displayName||(u.email||'').split('@')[0]):'',pend=pendingPay();
  $('signBtn').hidden=!!u;$('uChip').hidden=true;const ph=(pr&&pr.photo)||(u&&u.photoURL)||'';$('meAv').className='av '+(pl==='vip'||pl==='premium'?pl:'');$('meAv').innerHTML=avHtml(nm,ph);
  $('hName').textContent=u?'Welcome, '+nm:'Welcome, trader';$('hBadge').innerHTML=badge(pl);
