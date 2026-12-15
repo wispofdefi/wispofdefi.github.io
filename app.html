@@ -898,6 +898,7 @@ const planOf=pr=>{pr=pr===undefined?AUTH.prof:pr;if(!pr||!pr.plan||pr.plan==='fr
 const planById=id=>PLANS.find(p=>p.id===id);
 const priceOf=p=>p.id==='premium'&&AUTH.prof&&AUTH.prof.paidBefore&&p.renew?p.renew:p.price;
 const pendingPay=()=>AUTH.pays.filter(x=>x.status==='pending').sort((a,b)=>b.created-a.created)[0];
+const pendEff=()=>{const p=pendingPay(),pl=planOf();if(!p||pl==='vip')return null;if(pl==='premium'&&p.plan==='premium')return null;return p};
 const lastPay=()=>AUTH.pays.slice().sort((a,b)=>b.created-a.created)[0];
 const avHtml=(nm,ph)=>ph?`<img src="${esc(ph)}" alt="">`:nm?esc(nm[0].toUpperCase()):'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
 const badge=pl=>pl==='vip'?`<span class="badge vip">${crown}VIP</span>`:pl==='premium'?'<span class="badge premium">Premium</span>':'';
@@ -1009,7 +1010,7 @@ const chkClass=r=>r&&r.s==='ok'?'up':r&&['wrong','failed','low'].includes(r.s)?'
 /* ----- what the user sees ----- */
 const refresh=()=>{
  {const u=AUTH.user,show=!!(AUTH.fb&&u&&u.email&&!u.verified);$('verBan').hidden=!show;if(show)$('verMail').textContent=u.email}
- const u=AUTH.user,pr=AUTH.prof,pl=planOf(),nm=u?((pr&&pr.name)||u.displayName||(u.email||'').split('@')[0]):'',pend=pendingPay();
+ const u=AUTH.user,pr=AUTH.prof,pl=planOf(),nm=u?((pr&&pr.name)||u.displayName||(u.email||'').split('@')[0]):'',pend=pendEff();
  $('signBtn').hidden=!!u;$('uChip').hidden=true;const ph=(pr&&pr.photo)||(u&&u.photoURL)||'';$('meAv').className='av '+(pl==='vip'||pl==='premium'?pl:'');$('meAv').innerHTML=avHtml(nm,ph);
  $('hName').textContent=u?'Welcome, '+nm:'Welcome, trader';$('hBadge').innerHTML=badge(pl);
  $('profOut').hidden=!!u;$('profIn').hidden=!u;$('joinCta').hidden=!!u;
@@ -1019,7 +1020,7 @@ const refresh=()=>{
  /* home banner */
  const ban=$('vipBan');ban.className='vip';ban.removeAttribute('target');ban.href='#vip';
  if(pl==='vip'){ban.classList.add('pr');$('banT').textContent="You're VIP";$('banS').textContent='Active until '+fd(pr.until)+'. Open your members group.';$('banB').textContent='Members group';ban.href=VIP_GROUP;ban.target='_blank'}
- else if(pend){$('banT').textContent='Payment under review';$('banS').textContent='Your '+((planById(pend.plan)||{}).name||'')+' plan turns on once it is confirmed.';$('banB').textContent='View'}
+ else if(pend){$('banT').textContent=pl==='premium'?'VIP upgrade under review':'Payment under review';$('banS').textContent='Your '+((planById(pend.plan)||{}).name||'')+' plan turns on once it is confirmed.';$('banB').textContent='View'}
  else if(pl==='premium'){ban.classList.add('up');$('banT').textContent='Upgrade to VIP';$('banS').textContent='Add trading signals and exclusive VIP packages.';$('banB').textContent='Upgrade'}
  else if(pl==='expired'){$('banT').textContent='Your plan has ended';$('banS').textContent='Renew to keep your membership.';$('banB').textContent='Renew'}
  else{$('banT').textContent='Membership';$('banS').textContent='Premium and VIP: market updates, signals and more';$('banB').textContent='See plans'}
@@ -1027,12 +1028,13 @@ const refresh=()=>{
  if(AUTH.after!==null&&u&&$('sheet').hidden){const i=AUTH.after;AUTH.after=null;setTimeout(()=>openPay(PLANS[i]),250)}
 };
 const renderPlans=()=>{
- const pr=AUTH.prof,pl=planOf(),pend=pendingPay(),lp=lastPay();
+ const pr=AUTH.prof,pl=planOf(),pend=pendEff(),lp=lastPay();
  let my='';
- if(pend)my=`<div class="myplan"><span class="badge pending">Under review</span><div><b>${esc((planById(pend.plan)||{}).name||'')} · $${esc(pend.amount)}</b><small>Sent ${esc(fd(pend.created))}. Your plan turns on once the payment is confirmed.</small></div></div>`;
+ if(pend&&pl!=='premium')my=`<div class="myplan"><span class="badge pending">Under review</span><div><b>${esc((planById(pend.plan)||{}).name||'')} · $${esc(pend.amount)}</b><small>Sent ${esc(fd(pend.created))}. Your plan turns on once the payment is confirmed.</small></div></div>`;
  else if(pl==='vip'||pl==='premium')my=`<div class="myplan">${badge(pl)}<div><b>Your plan is active</b><small>Until ${esc(fd(pr.until))}</small></div><a class="btn pri" style="width:auto;min-height:40px;padding:0 14px;font-size:14px" href="${esc(VIP_GROUP)}" target="_blank" rel="noopener">Members group</a></div>`;
  else if(pl==='expired')my=`<div class="myplan"><span class="badge pending">Ended</span><div><b>Your ${esc((planById(pr.plan)||{}).name||'')} plan ended</b><small>On ${esc(fd(pr.until))}. Renew below to keep access.</small></div></div>`;
  else if(lp&&lp.status==='rejected')my=`<div class="myplan"><span class="badge pending">Not confirmed</span><div><b>We couldn't confirm your last payment</b><small>Please check the transaction ID or contact Support.</small></div></div>`;
+ if(pend&&pl==='premium')my+=`<div class="myplan"><span class="badge pending">Under review</span><div><b>VIP upgrade · $${esc(pend.amount)}</b><small>Sent ${esc(fd(pend.created))}. VIP turns on once the payment is confirmed.</small></div></div>`;
  $('myPlan').innerHTML=my;
  $('plans').innerHTML=PLANS.map((p,i)=>{
   const cur=(pl===p.id),soon=pr&&pr.until&&pr.until-Date.now()<5*DAY;
