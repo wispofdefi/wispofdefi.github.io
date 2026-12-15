@@ -961,8 +961,10 @@ const ensureProfile=async(u,name)=>{
  if(!snap.exists())await f.F.setDoc(ref,{name:name||u.displayName||'',email:u.email||'',plan:'free',until:null,paidBefore:false,created:Date.now()});
  else if(name&&!snap.data().name)await f.F.updateDoc(ref,{name});
 };
-const fb=async()=>{
- if(!FIREBASE_CONFIG)return null;if(AUTH.fb)return AUTH.fb;
+let fbP=null;
+const fb=()=>{if(!FIREBASE_CONFIG)return Promise.resolve(null);if(AUTH.fb)return Promise.resolve(AUTH.fb);
+ if(!fbP)fbP=fbInit().catch(e=>{fbP=null;throw e});return fbP};
+const fbInit=async()=>{
  const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
  const [A,M,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
  const app=A.initializeApp(FIREBASE_CONFIG),auth=M.getAuth(app),db=F.initializeFirestore(app,{experimentalForceLongPolling:true});
@@ -1248,7 +1250,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if
 $('segUp').addEventListener('click',()=>setMode('up'));$('segIn').addEventListener('click',()=>setMode('in'));
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')){AUTH.after=null;closeSheet()}});
 $('eye').addEventListener('click',()=>{const p=$('aPass'),s=p.type==='password';p.type=s?'text':'password';$('eye').textContent=s?'Hide':'Show'});
-const fbErr=c=>({'auth/email-already-in-use':'This email already has an account. Try Sign in.','auth/invalid-email':'Please enter a valid email.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-credential':'Email or password is wrong.','auth/wrong-password':'Email or password is wrong.','auth/user-not-found':'No account with this email. Try Create account.','auth/too-many-requests':'Too many tries. Please wait a minute.','auth/network-request-failed':'No internet connection.','auth/popup-closed-by-user':'Google sign-in was closed.'}[c]||'Something went wrong. Please try again.');
+const fbErr=c=>({'auth/email-already-in-use':'This email already has an account. Try Sign in.','auth/invalid-email':'Please enter a valid email.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-credential':'Email or password is wrong.','auth/wrong-password':'Email or password is wrong.','auth/user-not-found':'No account with this email. Try Create account.','auth/too-many-requests':'Too many tries. Please wait a minute.','auth/network-request-failed':'No internet connection.','auth/popup-closed-by-user':'Google sign-in was closed.'}[c]||('Something went wrong. Please try again.'+(c?' ('+c+')':'')));
 $('authF').addEventListener('submit',async e=>{
  e.preventDefault();
  const up=AUTH.mode==='up',name=$('aName').value.trim(),mail=$('aMail').value.trim().toLowerCase(),pass=$('aPass').value,er=$('aErr');
@@ -1258,7 +1260,7 @@ $('authF').addEventListener('submit',async e=>{
  if(pass.length<6){er.textContent='Password must be at least 6 characters.';$('aPass').focus();return}
  $('aGo').disabled=true;$('aGo').textContent='Please wait…';
  try{if(up){await DB.signUp(name,mail,pass);closeSheet();toast('Welcome, '+name+'!')}else{await DB.signIn(mail,pass);closeSheet();toast('Welcome back!')}}
- catch(err){er.textContent=fbErr(err&&err.code)}
+ catch(err){er.textContent=err&&err.code?fbErr(err.code):'Could not connect. Check your internet and try again.'+(err&&err.message?' ('+String(err.message).slice(0,80)+')':'')}
  $('aGo').disabled=false;$('aGo').textContent=up?'Create account':'Sign in';
 });
 $('forgot').addEventListener('click',async e=>{
