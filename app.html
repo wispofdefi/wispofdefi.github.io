@@ -918,10 +918,10 @@ const DB={
   const f=await fb();
   if(!f){const all=local.profs();if(Object.values(all).some(p=>p.email===mail))throw {code:'auth/email-already-in-use'};
    const uid='u'+Date.now().toString(36);local.saveProf(uid,{name,email:mail,plan:'free',until:null,paidBefore:false,created:Date.now()});LS.set('jack_user',{uid,displayName:name,email:mail});local.load();return}
+  AUTH.pendingName=name;
   const c=await f.M.createUserWithEmailAndPassword(f.auth,mail,pass);
-  await f.M.updateProfile(c.user,{displayName:name});
+  try{await f.M.updateProfile(c.user,{displayName:name});if(AUTH.user&&AUTH.user.uid===c.user.uid){AUTH.user.displayName=name;refresh()}}catch(e){}
   try{await f.M.sendEmailVerification(c.user)}catch(e){}
-  await ensureProfile(c.user,name);
  },
  async signIn(mail,pass){
   const f=await fb();
@@ -965,12 +965,12 @@ const fb=async()=>{
  if(!FIREBASE_CONFIG)return null;if(AUTH.fb)return AUTH.fb;
  const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
  const [A,M,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
- const app=A.initializeApp(FIREBASE_CONFIG),auth=M.getAuth(app),db=F.getFirestore(app);
+ const app=A.initializeApp(FIREBASE_CONFIG),auth=M.getAuth(app),db=F.initializeFirestore(app,{experimentalForceLongPolling:true});
  AUTH.fb={auth,M,F,db};let un=[];
  M.onAuthStateChanged(auth,async u=>{
   un.forEach(x=>x());un=[];AUTH.user=u?{uid:u.uid,displayName:u.displayName,email:u.email,photoURL:u.photoURL||'',verified:!!u.emailVerified}:null;AUTH.prof=null;AUTH.pays=[];ADM.pays=[];refresh();
   if(!u)return;
-  try{await ensureProfile(u)}catch(e){}
+  try{const nm=AUTH.pendingName;AUTH.pendingName='';await ensureProfile(u,nm)}catch(e){}
   un.push(F.onSnapshot(F.doc(db,'users',u.uid),s=>{AUTH.prof=s.exists()?s.data():null;refresh()},()=>{}));
   un.push(F.onSnapshot(F.query(F.collection(db,'payments'),F.where('uid','==',u.uid)),s=>{AUTH.pays=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{}));
   if(isAdmin()){
