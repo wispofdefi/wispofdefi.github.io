@@ -625,6 +625,7 @@ nav.tabs a.dot{position:relative}nav.tabs a.dot:after{content:"";position:absolu
    <div class="okic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0b0d0e" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></div>
    <h2>Payment sent for review</h2>
    <p class="sub" id="payDoneS" style="margin:8px auto 18px;max-width:320px"></p>
+   <a class="btn ghost" id="payTg" hidden target="_blank" rel="noopener" style="margin-bottom:10px">Also send details on Telegram</a>
    <button class="btn pri" id="payClose">Done</button>
   </div>
  </div>
@@ -1056,7 +1057,7 @@ const openPay=p=>{
  $('payPlan').textContent=p.name+' plan';$('payPer').textContent=price!==p.price?'Renewal · 30 days':(p.per.replace('/ ','')+' · 30 days');
  $('payOld').textContent=price===p.price&&p.old?p.old:'';$('payAmt').textContent=price;$('usdtAmt').textContent=amt+' USDT';
  const a=PAYMENT.usdtBep20;$('addr').textContent=a||'Wallet address not added yet';$('copyAddr').hidden=!a;$('qr').hidden=!a;if(a)qrDraw(a);
- $('payRef').value='';$('payForm').hidden=false;$('payDone').hidden=true;setM('usdt');$('pay').hidden=false;
+ $('payRef').value='';$('payForm').hidden=false;$('payDone').hidden=true;$('payTg').hidden=true;setM('usdt');$('pay').hidden=false;
 };
 document.querySelectorAll('#pay .seg3 button').forEach(b=>b.addEventListener('click',()=>setM(b.dataset.m)));
 $('cgCopy').addEventListener('click',()=>$('copyAddr').click());
@@ -1075,8 +1076,7 @@ $('payF').addEventListener('submit',async e=>{
   $('payForm').hidden=true;$('payDone').hidden=false;$('payDoneS').textContent='Your plan turns on as soon as the payment is confirmed. This usually takes a few hours.';
   if(!FIREBASE_CONFIG){ /* accounts not online yet: send the payment details to Jack on Telegram */
    const msg=`Hi Support, I paid for the ${PAY.plan.name} plan ($${PAY.amount}).\nMethod: ${{usdt:'USDT BEP20',card:'Card',crypto:'Crypto'}[PAY.m]}\nRef: ${ref}\nName: ${pr.name||u.displayName||''}\nEmail: ${u.email||''}`;
-   $('payDoneS').textContent='Telegram opens with your payment details. Tap Send so Support can confirm it.';
-   const url=CONTACT_TG+'?text='+encodeURIComponent(msg);if(inApp)location.href=url;else{const w=window.open(url,'_blank');if(!w)location.href=url}
+   $('payTg').href=CONTACT_TG+'?text='+encodeURIComponent(msg);$('payTg').hidden=false;
   }
   if(PAY.m==='usdt'){const r=await chainCheck(ref,PAY.amount);if(r.s==='ok')$('payDoneS').textContent='We can see '+r.got+' USDT on the blockchain. Your plan turns on as soon as it is confirmed.';else if(r.s==='wrong'||r.s==='low'||r.s==='failed')$('payDoneS').textContent=chkText(r).replace(/^[^A-Za-z]+/,'')+'. Please check it, or contact Support.'}
  }catch(err){er.textContent='Could not send. Check your internet and try again.'}
