@@ -259,6 +259,7 @@ nav.tabs a.vipt.on{color:var(--gold)}
 .addr code{flex:1;font-size:12.5px;word-break:break-all;color:var(--ink)}
 .addr button{height:36px;padding:0 14px;border-radius:10px;background:var(--acc);color:#0b0d0e;font-weight:600;font-size:13px}
 .warn2{font-size:12.5px;color:#d9b3ab;margin:0 0 14px}
+#crop{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:18px}#crop[hidden]{display:none}#crop h3{margin:0;font-size:20px;color:#fff}#crop p{margin:0;color:#9aa6a2;font-size:14px;text-align:center}.cropBox{position:relative;width:min(84vw,320px);aspect-ratio:1;overflow:hidden;touch-action:none;cursor:grab;border-radius:12px;background:#111}.cropBox canvas{width:100%;height:100%;display:block}.cropBox:after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.62);border:2px solid #9be8cf;pointer-events:none}.cropZ{display:flex;align-items:center;gap:12px;width:min(84vw,320px);color:#9aa6a2;font-size:20px}.cropZ input{flex:1;accent-color:#9be8cf}.cropB{display:flex;gap:10px;width:min(84vw,320px)}.cropB .btn{flex:1}
 .ver{border:1px solid #e7c46a;background:rgba(231,196,106,.08);border-radius:16px;padding:14px;margin-bottom:14px;font-size:14px;color:#cfd8d5}.ver b{display:block;color:#e7c46a;font-size:15px;margin-bottom:4px}.ver i{font-style:normal;color:#fff}.verB{display:flex;gap:8px;margin-top:10px}.verB .btn{flex:1}
 .soon{font-size:13px;color:var(--mute);text-align:center;margin:12px 0}
 .cg{padding-left:20px;margin:0 0 8px;color:#cfd8d5;font-size:14px;line-height:1.5}.cg li{margin-bottom:10px}.cgA{display:block;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;font:12px ui-monospace,monospace;word-break:break-all;color:#fff}.btn.sm{min-height:36px;padding:0 14px;font-size:13px}
@@ -661,6 +662,13 @@ nav.tabs a.dot{position:relative}nav.tabs a.dot:after{content:"";position:absolu
  </div>
 </div>
 
+<div id="crop" hidden role="dialog" aria-label="Adjust your photo">
+ <h3>Adjust your photo</h3>
+ <p>Drag to move. Pinch or use the slider to zoom.</p>
+ <div class="cropBox" id="cropBox"><canvas id="cropC" width="640" height="640"></canvas></div>
+ <div class="cropZ"><span>−</span><input type="range" id="cropZ" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span>+</span></div>
+ <div class="cropB"><button type="button" class="btn ghost" id="cropNo">Cancel</button><button type="button" class="btn pri" id="cropOk">Save</button></div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="qr.js"></script>
@@ -1237,16 +1245,41 @@ $('signBtn').addEventListener('click',()=>openSheet('in'));
 $('uChip').addEventListener('click',()=>location.hash='#profile');
 $('meAv').addEventListener('click',()=>{if(AUTH.user)location.hash='#profile';else openSheet('in')});
 /* profile photo: resized on the phone to a small square before saving */
+/* ----- photo editor: move and zoom inside a circle ----- */
+const CROP={img:null,z:1,x:0,y:0,base:1,pts:new Map(),pinch:null};
+const cropDraw=()=>{const c=$('cropC'),x=c.getContext('2d'),W=c.width,{img}=CROP;if(!img)return;
+ const sc=CROP.base*CROP.z,w=img.width*sc,h=img.height*sc;
+ CROP.x=Math.min(0,Math.max(W-w,CROP.x));CROP.y=Math.min(0,Math.max(W-h,CROP.y));
+ x.fillStyle='#111';x.fillRect(0,0,W,W);x.drawImage(img,CROP.x,CROP.y,w,h)};
+const cropZoom=(nz,cx,cy)=>{const W=$('cropC').width;nz=Math.min(4,Math.max(1,nz));cx=cx===undefined?W/2:cx;cy=cy===undefined?W/2:cy;
+ const k=nz/CROP.z;CROP.x=cx-(cx-CROP.x)*k;CROP.y=cy-(cy-CROP.y)*k;CROP.z=nz;$('cropZ').value=nz;cropDraw()};
+const cropOpen=img=>{const W=$('cropC').width;CROP.img=img;CROP.z=1;CROP.base=W/Math.min(img.width,img.height);
+ CROP.x=(W-img.width*CROP.base)/2;CROP.y=(W-img.height*CROP.base)/2;$('cropZ').value=1;$('crop').hidden=false;cropDraw()};
+const cropScale=()=>$('cropC').width/$('cropBox').getBoundingClientRect().width;
+$('cropBox').addEventListener('pointerdown',e=>{$('cropBox').setPointerCapture(e.pointerId);CROP.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(CROP.pts.size===2){const [a,b]=[...CROP.pts.values()];CROP.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:CROP.z}}});
+$('cropBox').addEventListener('pointermove',e=>{const prev=CROP.pts.get(e.pointerId);if(!prev)return;const k=cropScale();
+ CROP.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(CROP.pts.size===2&&CROP.pinch){const [a,b]=[...CROP.pts.values()],r=$('cropBox').getBoundingClientRect();
+  cropZoom(CROP.pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/CROP.pinch.d,((a.x+b.x)/2-r.left)*k,((a.y+b.y)/2-r.top)*k)}
+ else if(CROP.pts.size===1){CROP.x+=(e.clientX-prev.x)*k;CROP.y+=(e.clientY-prev.y)*k;cropDraw()}});
+const cropUp=e=>{CROP.pts.delete(e.pointerId);if(CROP.pts.size<2)CROP.pinch=null};
+['pointerup','pointercancel','pointerleave'].forEach(t=>$('cropBox').addEventListener(t,cropUp));
+$('cropBox').addEventListener('wheel',e=>{e.preventDefault();const r=$('cropBox').getBoundingClientRect(),k=cropScale();cropZoom(CROP.z*(e.deltaY<0?1.1:0.9),(e.clientX-r.left)*k,(e.clientY-r.top)*k)},{passive:false});
+$('cropZ').addEventListener('input',e=>cropZoom(+e.target.value));
+$('cropNo').addEventListener('click',()=>{$('crop').hidden=true;CROP.img=null});
+$('cropOk').addEventListener('click',async()=>{if(!CROP.img||!AUTH.user)return;
+ const S=256,o=document.createElement('canvas');o.width=o.height=S;const W=$('cropC').width,r=S/W,sc=CROP.base*CROP.z;
+ o.getContext('2d').drawImage(CROP.img,CROP.x*r,CROP.y*r,CROP.img.width*sc*r,CROP.img.height*sc*r);
+ const url=o.toDataURL('image/jpeg',.85);$('cropOk').disabled=true;
+ try{const fbx=AUTH.fb;
+  if(fbx)await fbx.F.updateDoc(fbx.F.doc(fbx.db,'users',AUTH.user.uid),{photo:url});else{local.saveProf(AUTH.user.uid,{photo:url});local.load()}
+  $('crop').hidden=true;CROP.img=null;toast('Photo updated')}catch(err){toast('Could not save the photo. Try again')}
+ $('cropOk').disabled=false});
 $('photoIn').addEventListener('change',async e=>{
  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!AUTH.user)return;
- try{
-  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)});
-  const S=160,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(img.width,img.height);
-  x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);const url=c.toDataURL('image/jpeg',.82);
-  const fbx=AUTH.fb;
-  if(fbx)await fbx.F.updateDoc(fbx.F.doc(fbx.db,'users',AUTH.user.uid),{photo:url});else{local.saveProf(AUTH.user.uid,{photo:url});local.load()}
-  toast('Photo updated');
- }catch(err){toast('Could not use this photo. Try another one.')}
+ try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)});cropOpen(img)}
+ catch(err){toast('Could not use this photo. Try another one.')}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(b)openSheet(b.dataset.auth)});
 $('segUp').addEventListener('click',()=>setMode('up'));$('segIn').addEventListener('click',()=>setMode('in'));
